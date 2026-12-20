@@ -1,35 +1,25 @@
 # Team Workflow
 
-## Team ownership
+## Stable and integration branches
 
-| Member | Branch | Work folders | Deliverable |
+- `main` is the stable, lecturer-demo-ready branch.
+- `dev` is the shared integration branch for current MVP work.
+- Each member works on their own feature branch from `dev` and opens a pull request **into `dev`**.
+- Do not push feature work directly to `dev` or `main`. Member 1 reviews and integrates PRs. Move `dev` into `main` only when the combined milestone is reviewed and demo-ready.
+
+## Balanced work ownership
+
+| Member | Branch | Owned folders | What to deliver |
 |---|---|---|---|
-| Member 1 — you, project lead and UI designer | `feature/statistical-analysis` | `frontend/src/styles/`, `layouts/`, `components/`, `app/`, `pages/home/`, analytics pages and `backend/` | Visual identity and shared UI, Home page, data/statistical core, integration, final quality and demo |
-| Member 2 | `feature/dataset-explorer` | `frontend/src/pages/datasets/` | Small Dataset Explorer page using Member 1’s shared UI and API contract |
-| Member 3 | `feature/documentation-qa` | `docs/` | Data dictionary, lecturer user guide and basic QA notes |
+| Member 1 — you, project lead and UI designer | `feature/statistical-analysis` | shared UI/app folders, Home, `backend/`, shared API and methods docs | Design system, shell/Home, data pipeline, statistical API, analysis integration and demo quality |
+| Member 2 | `feature/dataset-explorer` | `frontend/src/pages/datasets/`, `frontend/src/pages/ingredients/`, `docs/DATA_DICTIONARY.md` | Dataset Explorer, Ingredient Insights and verified data dictionary |
+| Member 3 | `feature/ratings-lab-findings` | `frontend/src/pages/ratings/`, `statistics/`, `findings/`, `docs/demo/`, `docs/qa-notes.md` | Rating & Price, Statistical Lab, Research Findings, demo journey and responsive/navigation QA |
 
-Member 1 owns the UI design. Member 2 and Member 3 have small, independent tasks; neither is expected to design the site, implement statistical methods or work on backend internals. See `docs/PROJECT_STRUCTURE.md` and `docs/tasks/` for detailed checklists.
+The two teammate assignments each cover a connected group of screens with a documentation/QA deliverable. Neither teammate implements backend calculations. Member 1 owns the visual system and gives both page groups stable design, route and API contracts before integration.
 
-Shared routing, navigation, API contracts, types, dependencies and root config are owned/coordinated by Member 1. Prefer small commits that touch the assigned area only.
+## First-time setup for each member
 
-## Branch workflow
-
-Branches were created locally from the same project setup commit. Because GitHub was unavailable during setup, first publish `main` from the project lead’s checkout:
-
-```bash
-git switch main
-git push -u origin main
-```
-
-The original local feature branches were renamed to match the corrected work split. Publish them once:
-
-```bash
-git push -u origin feature/statistical-analysis
-git push -u origin feature/dataset-explorer
-git push -u origin feature/documentation-qa
-```
-
-After publication, each teammate clones and switches to their branch:
+The feature branches start from the `dev` setup branch. After Member 1 publishes the updated branches, each teammate clones and checks out their assigned branch:
 
 ```bash
 git clone https://github.com/thearie-ani/Star_Grow.git
@@ -38,39 +28,42 @@ git fetch origin
 git switch --track origin/feature/dataset-explorer
 ```
 
-Member 3 should switch to `origin/feature/documentation-qa`. Member 1 works on `feature/statistical-analysis`. Do not create a second branch with the same name.
+Member 3 uses `origin/feature/ratings-lab-findings`. Member 1 uses `origin/feature/statistical-analysis`. Do not create a second branch with the same name.
 
-## Commit and push
+If a teammate already has a local checkout on the prior `feature/documentation-qa` branch, save any uncommitted work, then switch to the new branch after fetching. The old branch is retired after confirming it contains no unique work.
+
+## Daily workflow
+
+```bash
+git status
+git switch feature/<your-branch>
+git fetch origin
+git merge origin/dev
+```
+
+Work only in your owned folders. Before sharing:
 
 ```bash
 git status
 git add <only-your-owned-files>
-git commit -m "Describe the task completed"
-git push
+git commit -m "Describe the completed task"
+git push -u origin feature/<your-branch>
 ```
 
-Review `git status` before adding anything. Do not use `git add .` when it might include local data, generated output or another member’s changes. Never force-add ignored Sephora review chunks.
+Avoid `git add .` when it could include local datasets, generated files or another member’s work. Never force-add ignored large review files.
 
-## Pull requests and integration
+## Pull request and integration
 
-Open a pull request from your feature branch into `main`. Include what changed, screenshots for UI work, how you checked it and any known issue. Request review from Member 1; do not push feature work directly to `main`. Member 1 reviews/integrates changes and keeps the combined lecturer demo stable.
+Create a PR from your feature branch **into `dev`**. Include goal, owned files changed, screenshots for UI work, how you checked it, and known gaps. Request Member 1’s review. Keep each PR focused on one member’s workstream. After merge, Member 1 checks combined navigation/data behavior and eventually promotes a stable `dev` milestone to `main`.
 
-Suggested order: Member 1 defines the visual system, shared shell and API contract; Member 2 builds the Dataset Explorer with those contracts; Member 3 prepares data documentation and QA notes; Member 1 integrates and completes analytics/demo QA.
+## Resolve conflicts
 
-## Update your branch and resolve conflicts
+Update from `dev` before your PR. If Git reports a conflict, resolve it only when you understand the file; otherwise ask its owner. Remove all conflict markers, review the resolved diff, run relevant checks, commit and push. Avoid conflicts by respecting the folder ownership table and not changing shared shell, API types or dependencies without coordinating with Member 1.
 
-```bash
-git fetch origin
-git switch feature/<your-branch>
-git merge origin/main
-```
+## Data folder policy
 
-For conflicts, edit the file and remove all `<<<<<<<`, `=======`, and `>>>>>>>` markers while keeping the correct contributions. Ask the owner when a conflict is in their file. Review changes, run relevant checks, commit and push.
+`global_cosmetics/` and `sephora/` are the canonical locations for the supplied datasets. Do not move or rename the raw files. Member 2 documents and uses both folders for Dataset Explorer and ingredient work; Member 1 owns backend loading and preprocessing; Member 3 consumes only API summaries for ratings/statistics/findings. Raw inputs remain unchanged. Large Sephora review chunks are ignored by Git and stay local; never force-add them.
 
-## Data handling
+## Current boundary
 
-Large review CSV chunks are local-only and ignored by Git. Keep authorized source copies under `sephora/`; do not publish or force-add them. Dataset sizes in the course report are estimates until verified. Record cleaning choices and never present invented values as findings.
-
-## Setup boundary
-
-This checkout currently has documentation and folder placeholders only, no runnable app or dependencies. The Antigravity prompt is at `docs/ANTIGRAVITY_PROMPT.md`. Add implementation and run instructions incrementally; do not claim branches are on GitHub until the push succeeds.
+This setup contains folder placeholders and planning documentation only; there is not yet a runnable app. Member 1 should land the UI/API contract baseline in `dev` first. Then all feature branches can build against the same documented interfaces without editing the same files.

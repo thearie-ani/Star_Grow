@@ -11,11 +11,11 @@ Star_Grow/
 │   │   ├── components/          # shared buttons, cards, states
 │   │   ├── pages/
 │   │   │   ├── home/            # Member 1: UI design and overview
-│   │   │   ├── datasets/        # Member 2: bounded explorer page
-│   │   │   ├── ingredients/     # Member 1 integration
-│   │   │   ├── ratings/         # Member 1 integration
-│   │   │   ├── statistics/      # Member 1 integration
-│   │   │   └── findings/        # Member 1 integration
+│   │   │   ├── datasets/        # Member 2
+│   │   │   ├── ingredients/     # Member 2
+│   │   │   ├── ratings/         # Member 3
+│   │   │   ├── statistics/      # Member 3
+│   │   │   └── findings/        # Member 3
 │   │   ├── charts/              # reusable chart views
 │   │   ├── services/            # API client, agreed with backend
 │   │   ├── types/               # shared frontend response types
@@ -30,13 +30,14 @@ Star_Grow/
 │   │   ├── data/                # data access and preprocessing
 │   │   └── statistics/          # reusable course methods
 │   └── tests/                   # backend checks
-├── global_cosmetics/            # supplied source files
-├── sephora/                     # product file; large review chunks local-only
+├── global_cosmetics/            # canonical supplied source folder; keep raw files here
+├── sephora/                     # canonical supplied source folder; keep raw files here
 ├── datasets/processed/          # generated, reproducible outputs; ignored by Git
 ├── docs/
 │   ├── tasks/                   # member checklists
 │   ├── demo/                    # final lecturer walkthrough
-│   ├── DATA_DICTIONARY.md
+│   ├── API_CONTRACTS.md          # Member 1 defines before integration
+│   ├── DATA_DICTIONARY.md        # Member 2 owns
 │   ├── STATISTICAL_METHODS.md
 │   ├── qa-notes.md              # Member 3
 │   └── ANTIGRAVITY_PROMPT.md
@@ -48,13 +49,13 @@ Star_Grow/
 
 | Area | Owner | Notes |
 |---|---|---|
-| `backend/`, all page visual direction, `frontend/src/pages/home`, `ingredients`, `ratings`, `statistics`, `findings` | Member 1 | Own design system, shared UI, data, methods, API, integration and final quality control |
-| `frontend/src/pages/datasets` | Member 2 | Build the small Dataset Explorer page using Member 1's shared visual system and API contract |
-| `docs/` (data dictionary, demo guide and QA notes) | Member 3 | Data documentation, lecturer user guide and basic QA notes |
+| `backend/`, `frontend/src/styles`, `layouts`, `components`, `app`, `pages/home`, shared types/services and charts | Member 1 | Own visual system, Home/shared UI, data, methods, API contracts, integration and final quality control |
+| `frontend/src/pages/datasets`, `frontend/src/pages/ingredients`, `docs/DATA_DICTIONARY.md` | Member 2 | Dataset Explorer, Ingredient Insights and data documentation |
+| `frontend/src/pages/ratings`, `statistics`, `findings`, `docs/demo`, `docs/qa-notes.md` | Member 3 | Rating/Price, Statistical Lab, Findings, demo guide and responsive/navigation QA |
 | `frontend/src/app`, `layouts`, shared components, dependencies and shared types | Member 1 | Own and coordinate shared app foundation |
 | Root setup files | Member 1 coordinates | Changes to dependencies/configuration are proposed in a focused PR |
 
-Member 2 and Member 3 have bounded, beginner-friendly deliverables. They should not need to create the visual identity, write statistics or modify backend internals. Member 1 owns the visual identity and should publish the design tokens and page/API interface before Member 2 wires the Dataset Explorer to dynamic data; until then, Member 2 can prepare page structure and clearly labeled states without inventing results.
+Each member owns distinct page folders to avoid overlapping edits. Member 1 supplies the visual tokens, route map and API contract first. Members 2 and 3 build their connected page groups independently against those contracts and do not modify backend calculations. Both have substantive, bounded work suitable for parallel development.
 
 ## MVP page sequence
 

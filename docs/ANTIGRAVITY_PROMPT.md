@@ -20,7 +20,7 @@ Demonstrate Lectures 1–8: descriptive statistics, EDA, probability/distributio
 
 ## Start with repository inspection
 
-Read `README.md`, `TEAM_WORKFLOW.md`, `docs/PROJECT_STRUCTURE.md`, `docs/DATA_DICTIONARY.md`, `docs/STATISTICAL_METHODS.md` and the member task files. Preserve the existing Git branches and repository history. Inspect actual data files before claiming counts, columns or results. Expected counts in the report are not verified truths. The large review chunks are intentionally excluded from Git and may be missing in another checkout.
+Read `README.md`, `TEAM_WORKFLOW.md`, `docs/PROJECT_STRUCTURE.md`, `docs/API_CONTRACTS.md`, `docs/DATA_DICTIONARY.md`, `docs/STATISTICAL_METHODS.md` and the member task files. Preserve the existing Git branches and repository history. Inspect actual data files before claiming counts, columns or results. Expected counts in the report are not verified truths. The canonical raw dataset folders are `global_cosmetics/` and `sephora/`; do not move or rename them. Large review chunks are intentionally excluded from Git and may be missing in another checkout.
 
 Use React + TypeScript + Vite, Tailwind, Recharts and Lucide for the frontend. Use Python + FastAPI, Pandas, NumPy, SciPy and Statsmodels for backend analysis. Keep frontend display, API contracts, data loading and statistical functions separated and understandable for students.
 
@@ -43,13 +43,14 @@ Do not implement authentication, profiles, recommendations, an AI assistant/chat
 ## Team boundaries
 
 - Member 1 (project lead) is the UI designer and owns the visual identity, shared shell, Home page, architecture, preprocessing, backend statistics, analysis pages, integration and final QC.
-- Member 2 owns the small Dataset Explorer page task and follows Member 1’s shared design tokens and API contract; no statistics or backend internals.
-- Member 3 owns the data dictionary, lecturer user guide and basic QA notes; no UI design, statistics or backend programming.
-- Respect the separate feature branches and ownership described in `TEAM_WORKFLOW.md`. Avoid unrelated edits and coordinate shared routing/API contracts.
+- Member 2 owns Dataset Explorer and Ingredient Insights pages plus the data dictionary; follow Member 1’s shared design tokens and API contract, and do not implement backend calculations.
+- Member 3 owns Rating & Price, Statistical Lab and Research Findings pages plus the demo guide and basic QA; use API results rather than implementing backend calculations.
+- Member 1 owns the visual system, shared shell, Home page, backend data/statistical services and integration.
+- Respect separate feature branches and folder ownership. Feature PRs target `dev`; `main` remains stable. Avoid unrelated edits and coordinate shared routing/API contracts.
 
 ## Build and demo expectations
 
-Implement in small reviewable phases: architecture and data audit; Member 1’s visual system/shared shell/contracts; backend data/statistical services; pages; charts/filters; documentation and demo journey. Keep `main` stable. Provide exact install/run instructions, dependency files, meaningful validation/tests for implemented behavior, and a lecturer demo path that walks from the Home page to findings. Use accessible labels and explain statistical limits in plain English. Do not claim a feature works unless it is implemented and checked.
+Implement in small reviewable phases: architecture and data audit; Member 1’s visual system/shared shell/contracts; backend data/statistical services; independent page groups on their assigned branches; integration into `dev`; charts/filters; documentation and demo journey. Keep `main` stable. Provide exact install/run instructions, dependency files, meaningful validation/tests for implemented behavior, and a lecturer demo path that walks from the Home page to findings. Use accessible labels and explain statistical limits in plain English. Do not claim a feature works unless it is implemented and checked.
 
 Before coding, give a brief repository/data assessment and proposed phase order. Then implement the MVP in manageable changes, honoring the repository structure and team ownership.
 

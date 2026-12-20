@@ -34,15 +34,15 @@ The five Sephora review chunks in this checkout total about 530 MB and are inten
 
 ## Team
 
-- Member 1 / project lead: visual design system, Home page, backend, real data, statistics and integration — `feature/statistical-analysis`.
-- Member 2: bounded Dataset Explorer page task — `feature/dataset-explorer`.
-- Member 3: data dictionary, lecturer guide and basic QA — `feature/documentation-qa`.
+- Member 1 / project lead: visual system, Home/shared UI, backend, data, statistics and integration — `feature/statistical-analysis`.
+- Member 2: Dataset Explorer, Ingredient Insights and data dictionary — `feature/dataset-explorer`.
+- Member 3: Rating & Price, Statistical Lab, Findings, demo guide and QA — `feature/ratings-lab-findings`.
 
 Read [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md) before starting and use the exact file ownership checklists in `docs/tasks/`.
 
 ## Start working
 
-The feature branches exist locally in the project lead’s checkout. GitHub was unreachable during initialization, so remote publication must happen when connectivity is available. After `main` is pushed, each teammate should clone the repository and check out their existing remote branch, as described in `TEAM_WORKFLOW.md`.
+Work is integrated into `dev`; `main` remains stable. See `TEAM_WORKFLOW.md` for branch checkout and PR steps. Feature PRs target `dev`, not `main`.
 
 There are no install/run commands yet because app code and dependency manifests have not been created. Add those commands here when the implementation is complete enough to run.
 
