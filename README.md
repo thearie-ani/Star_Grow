@@ -2,7 +2,7 @@
 
 **Discovering Skincare Trends with Data** — a statistics course MVP by team `hallo_mate`.
 
-Glow & Grow is an educational skincare analytics dashboard. It helps users explore ingredient patterns, product categories, customer ratings and prices, and understand the course statistics behind the findings. It is not a skincare shop or medical advice tool.
+Glow & Grow is an educational analytics dashboard for skincare product ingredients, categories, ratings and prices. It is not a shopping or medical advice application.
 
 ## Research questions
 
@@ -10,42 +10,23 @@ Glow & Grow is an educational skincare analytics dashboard. It helps users explo
 2. Do customer ratings differ between skincare product categories?
 3. Is product price related to customer ratings?
 
-Planned methods cover Lectures 1–8: descriptive statistics, EDA, probability/distributions, hypothesis testing, ANOVA, chi-square, correlation/regression and time series when supported by actual date data.
+The planned methods cover Lectures 1–8: descriptive statistics, EDA, probability/distributions, hypothesis testing, ANOVA, chi-square, correlation/regression and time series only when the real data supports it.
 
-## Current setup status
+## Project state
 
-The repository has its team documentation, data inventory, folder structure and branches. **Application source code has not been implemented yet.** The next step is to build the MVP in small pieces following `docs/PROJECT_STRUCTURE.md` and the task guides.
+The repository has the folder structure, real dataset folders and team plan. Application source code and dependency manifests have not been implemented yet. See [PROJECT_FLOW.md](PROJECT_FLOW.md), [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) and [TEAM_TASKS.md](TEAM_TASKS.md).
 
-## Repository map
+## The two datasets
 
-See [Project Structure](docs/PROJECT_STRUCTURE.md) for the full file ownership map. Main areas:
+- `global_cosmetics/` contains `cosmetics.csv` and `data_dictionary.csv` from Global Cosmetics / Open Beauty Facts.
+- `sephora/` contains `product_info.csv` and five `reviews_*.csv` chunks from the Sephora products/reviews dataset.
 
-- `frontend/` — React/TypeScript user interface (structure prepared; no app code yet).
-- `backend/` — FastAPI data and statistics services (structure prepared; no app code yet).
-- `global_cosmetics/` — supplied Open Beauty Facts dataset and dictionary.
-- `sephora/` — product data; review chunks are local-only because of size.
-- `docs/` — methods, task checklists, data dictionary, demo outline and Antigravity prompt.
+Keep these folders and raw files in place. Expected row counts in the course report are not verified; inspect actual files and document cleaning before presenting counts or results. Large Sephora review chunks are Git-ignored because they total about 530 MB and some exceed GitHub's 100 MB file limit. Keep them locally in `sephora/`; process them on the backend and never send the full review data to the browser.
 
-## Data and accuracy
+## Visual and technical direction
 
-The report’s dataset sizes are expected values, not verified counts. Inspect the actual CSVs and document cleaning before displaying final dimensions or results. Global Cosmetics is crowd-sourced, reviews are self-selected, and these data do not represent Cambodian consumers. Association does not prove causation.
+Use an elegant botanical/editorial style: warm ivory, soft sage, forest green, dusty rose, warm beige and charcoal, with serif headings and readable sans-serif body text. Planned stack: React/TypeScript/Vite/Tailwind/Recharts/Lucide and Python/FastAPI/Pandas/NumPy/SciPy/Statsmodels.
 
-The five Sephora review chunks in this checkout total about 530 MB and are intentionally ignored by Git; some exceed GitHub’s 100 MB file limit. Keep authorized copies under `sephora/` locally. Never force-add the files. Backend processing must aggregate data without sending the full review set to the browser.
+## Git
 
-## Team
-
-- Member 1 / project lead: visual system, Home/shared UI, backend, data, statistics and integration — `feature/statistical-analysis`.
-- Member 2: Dataset Explorer, Ingredient Insights and data dictionary — `feature/dataset-explorer`.
-- Member 3: Rating & Price, Statistical Lab, Findings, demo guide and QA — `feature/ratings-lab-findings`.
-
-Read [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md) before starting and use the exact file ownership checklists in `docs/tasks/`.
-
-## Start working
-
-Work is integrated into `dev`; `main` remains stable. See `TEAM_WORKFLOW.md` for branch checkout and PR steps. Feature PRs target `dev`, not `main`.
-
-There are no install/run commands yet because app code and dependency manifests have not been created. Add those commands here when the implementation is complete enough to run.
-
-## Build prompt
-
-The ready-to-use Antigravity brief is in [docs/ANTIGRAVITY_PROMPT.md](docs/ANTIGRAVITY_PROMPT.md). It describes the MVP scope, visual direction, technical stack, data/statistical rules and out-of-scope future features.
+Work is integrated through `dev`; `main` remains stable. Feature PRs target `dev`. Member work ownership and branch commands are in [TEAM_TASKS.md](TEAM_TASKS.md).
