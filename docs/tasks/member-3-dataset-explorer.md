@@ -1,29 +1,26 @@
-# Member 3 — Dataset Explorer, Documentation and QA
+# Member 3 — Dataset Explorer and Project Notes
 
 **Branch:** `feature/dataset-documentation`
 
-## Own
+**Task size:** small; no statistical programming or backend internals.
 
-- Dataset Explorer page/component and its page-specific styles under `frontend/src/pages/`.
-- Dataset documentation under `docs/` and a concise lecturer user guide.
-- Navigation and responsive QA reports for existing pages.
+## Folder ownership
 
-## Finish
+- `frontend/src/pages/datasets/` — Dataset Explorer page and page-specific presentation.
+- `docs/` — data dictionary, source notes, short lecturer/user guide and QA notes.
+- Do not edit the Home page, shared routing/navigation or backend without coordinating with the owners.
 
-- [ ] Create a concise data dictionary from the actual headers and verified meanings.
-- [ ] Document source, file availability, verified dimensions, variable names and cleaning caveats.
-- [ ] Build a Dataset Explorer for both datasets with source/summary, variable list, sample preview, missingness and data quality notes.
-- [ ] Use backend-provided previews/metadata; never fetch the entire review dataset into the browser.
-- [ ] Add clear loading, empty and error states and basic filters only where supported.
-- [ ] Explain that expected row counts in the report are unverified until measured.
-- [ ] Write a short lecturer demo/user guide with navigation steps and data caveats.
-- [ ] Check navigation, broken layouts, responsive behavior and obvious console/API errors; report bugs with steps to reproduce.
-- [ ] Add screenshots and verification notes to your pull request.
+## Finish checklist
+
+- [ ] Verify actual dataset headers, dimensions and available files; label expected report sizes as unverified until checked.
+- [ ] Document source links, access/license notes, variable names and plain-language meanings in `docs/DATA_DICTIONARY.md`.
+- [ ] Build a Dataset Explorer view for Global Cosmetics and Sephora with metadata, a small preview, missingness and data-quality notes.
+- [ ] Use the API contract agreed with Member 1. Never load all review rows in the browser.
+- [ ] Include clear loading, empty and error states. Do not invent preview records or data-quality values.
+- [ ] Write short lecturer demo/user instructions in `docs/demo/README.md`.
+- [ ] Check links/navigation and report responsive or visible UI issues with steps to reproduce.
+- [ ] Submit a PR with screenshots and a concise verification note.
 
 ## Done when
 
-The reader can identify both datasets, understand the fields and quality limits, preview a small sample, and follow a short guide without seeing unsupported or fabricated information.
-
-## Coordinate
-
-Confirm the metadata/preview API contract with Member 1 before wiring data. Avoid editing the shared navigation or Member 2’s Home page without agreement.
+Users can tell what each dataset contains, what the available fields mean, and what data-quality limits affect interpretation. The page stays useful if review chunks are unavailable.

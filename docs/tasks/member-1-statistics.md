@@ -2,30 +2,32 @@
 
 **Branch:** `feature/statistical-analysis`
 
-## Own
+**Role:** Core technical and analytical lead. You do not own visual design.
 
-- Project architecture and backend under `backend/`.
-- Dataset loading, validation, cleaning and aggregation.
-- Reusable statistical methods and API/data contracts.
-- Integration, final quality review and lecturer demo journey.
+## Folder ownership
 
-## Finish
+- `backend/` — data loading, cleaning, statistical functions and API.
+- `frontend/src/pages/ingredients/`, `ratings/`, `statistics/`, `findings/` — connect analysis results to the MVP pages.
+- `frontend/src/app/`, `layouts/`, shared components and types — coordinate shared contracts and integration.
+- Root setup and dependency files — coordinate changes and explain them in the PR.
 
-- [ ] Inspect the actual CSV files and record row/column counts, missingness and duplicates.
-- [ ] Keep raw inputs unchanged; document every cleaning and exclusion decision.
-- [ ] Build safe loaders for the Global Cosmetics file, Sephora products and optional large review chunks.
-- [ ] Aggregate large review data on the backend; never load all reviews in the browser.
-- [ ] Implement supported descriptive statistics, ANOVA alternatives, chi-square, correlation/regression and date analysis only where data supports them.
-- [ ] Report assumptions, sample sizes, effect sizes and confidence intervals with p-values where relevant.
-- [ ] Separate product-level from review-level analyses and state limitations.
-- [ ] Define API response shapes and coordinate them before other pages consume them.
-- [ ] Connect the real-data results to the relevant dashboard views; label empty/unavailable analysis clearly.
-- [ ] Update README run instructions and prepare a short demo path after the app exists.
+## Finish checklist
+
+- [ ] Audit the actual CSVs before reporting data sizes, columns or findings; document provenance/license and cleaning choices.
+- [ ] Keep raw inputs unchanged and handle missing values, duplicates and invalid types explicitly.
+- [ ] Create a maintainable backend that loads product-level data and processes large review chunks in batches/on the backend.
+- [ ] Define stable API contracts early and share the shapes with Members 2 and 3.
+- [ ] Implement Lecture 1–8 methods only when supported by real variables; include assumptions, sample sizes, effect sizes/confidence intervals and p-values as appropriate.
+- [ ] Keep product-level and review-level conclusions distinct; account for repeated reviews per product.
+- [ ] Build ingredient, rating/price, statistical lab and findings pages around actual calculations.
+- [ ] Include clear loading, missing-data, unavailable-analysis and error states.
+- [ ] Add install/run guidance and complete the demo path after integration.
+- [ ] Integrate teammate PRs, resolve conflicts with file owners and keep `main` demo-ready.
 
 ## Done when
 
-No displayed research statistic is invented; inputs and exclusions are traceable; methods have appropriate checks; the backend handles missing/invalid data clearly; and the integrated app can explain all three research questions in plain language.
+All displayed findings trace to the actual data and documented methods; the app runs from README instructions; the lecturer demo completes without broken navigation or misleading values.
 
-## Do not own
+## Keep out of your scope
 
-Do not take over the Home page or Dataset Explorer owned by Members 2 and 3. Coordinate changes to shared shell/API contracts first.
+Do not take over the Home page visual design or Dataset Explorer documentation. Members 2 and 3 own those bounded tasks.

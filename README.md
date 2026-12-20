@@ -1,64 +1,51 @@
 # Glow & Grow
 
-**Discovering Skincare Trends with Data** — a statistics course project exploring skincare ingredients, product categories, prices and customer ratings.
+**Discovering Skincare Trends with Data** — a statistics course MVP by team `hallo_mate`.
 
-## Project status
-
-This repository is initialized for a three-person team. It currently contains source datasets and project documentation; the application and analysis pipeline are the next implementation phase. No statistical results have been calculated yet.
+Glow & Grow is an educational skincare analytics dashboard. It helps users explore ingredient patterns, product categories, customer ratings and prices, and understand the course statistics behind the findings. It is not a skincare shop or medical advice tool.
 
 ## Research questions
 
-1. What ingredients appear most often in the Global Cosmetics dataset?
-2. Do customer ratings differ between Sephora product categories?
-3. Is product price associated with customer rating?
+1. What are the most common ingredients in skincare products?
+2. Do customer ratings differ between skincare product categories?
+3. Is product price related to customer ratings?
 
-The project report also proposes supporting analyses for the eight course lectures. Apply them only when the supplied columns and data quality support them. Do not invent results or dates. Findings describe these public datasets and should not be generalized to Cambodian customers.
+Planned methods cover Lectures 1–8: descriptive statistics, EDA, probability/distributions, hypothesis testing, ANOVA, chi-square, correlation/regression and time series when supported by actual date data.
 
-## Data present
+## Current setup status
 
-- `global_cosmetics/cosmetics.csv` and `global_cosmetics/data_dictionary.csv`
-- `sephora/product_info.csv`
-- Five `sephora/reviews_*.csv` files are expected locally but are excluded from Git because together they are about 530 MB and some exceed GitHub's 100 MB file limit.
+The repository has its team documentation, data inventory, folder structure and branches. **Application source code has not been implemented yet.** The next step is to build the MVP in small pieces following `docs/PROJECT_STRUCTURE.md` and the task guides.
 
-Expected row counts in the course report are estimates, not verified counts. Check the actual files and document cleaning decisions before reporting final counts. See [DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md) for the current inventory and transfer instructions.
+## Repository map
 
-## Team workflow
+See [Project Structure](docs/PROJECT_STRUCTURE.md) for the full file ownership map. Main areas:
 
-See [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md), and the member-specific checklists:
+- `frontend/` — React/TypeScript user interface (structure prepared; no app code yet).
+- `backend/` — FastAPI data and statistics services (structure prepared; no app code yet).
+- `global_cosmetics/` — supplied Open Beauty Facts dataset and dictionary.
+- `sephora/` — product data; review chunks are local-only because of size.
+- `docs/` — methods, task checklists, data dictionary, demo outline and Antigravity prompt.
 
-- [Project lead: data, statistics and integration](docs/tasks/member-1-statistics.md)
-- [Member 2: home page and visual identity](docs/tasks/member-2-home.md)
-- [Member 3: dataset explorer, documentation and QA](docs/tasks/member-3-dataset-explorer.md)
+## Data and accuracy
 
-Everyone works on their own feature branch from `main` and submits a pull request. Branches created locally in this checkout are not automatically published to GitHub.
+The report’s dataset sizes are expected values, not verified counts. Inspect the actual CSVs and document cleaning before displaying final dimensions or results. Global Cosmetics is crowd-sourced, reviews are self-selected, and these data do not represent Cambodian consumers. Association does not prove causation.
 
-## Proposed application stack
+The five Sephora review chunks in this checkout total about 530 MB and are intentionally ignored by Git; some exceed GitHub’s 100 MB file limit. Keep authorized copies under `sephora/` locally. Never force-add the files. Backend processing must aggregate data without sending the full review set to the browser.
 
-- Frontend: React, TypeScript, Vite, Tailwind CSS, Recharts and Lucide
-- Backend: Python, FastAPI, Pandas, NumPy, SciPy and Statsmodels
-- Data: CSV files; large review data is aggregated on the backend and is never loaded wholesale by the browser
+## Team
 
-This is the agreed starting direction, not an implemented app yet. Keep each member’s changes within their assigned files, and coordinate shared layout/API contracts in pull requests.
+- Member 1 / project lead: backend, real data, statistics, integration and final QA — `feature/statistical-analysis`.
+- Member 2: bounded Home / Overview page task — `feature/home-page`.
+- Member 3: bounded Dataset Explorer, data documentation and basic QA — `feature/dataset-documentation`.
 
-## Planned project layout
+Read [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md) before starting and use the exact file ownership checklists in `docs/tasks/`.
 
-```text
-frontend/                 React application
-backend/app/              API, data processing and statistical methods
-datasets/                 optional future processed outputs; do not commit raw review chunks
-docs/                     data dictionary, methods and task checklists
-global_cosmetics/         supplied Global Cosmetics CSVs
-sephora/                  supplied Sephora product data; review chunks local-only
-```
+## Start working
 
-## Local data setup
+The feature branches exist locally in the project lead’s checkout. GitHub was unreachable during initialization, so remote publication must happen when connectivity is available. After `main` is pushed, each teammate should clone the repository and check out their existing remote branch, as described in `TEAM_WORKFLOW.md`.
 
-Keep the five original review CSV chunks in `sephora/` with their existing names. If they are absent in another checkout, obtain them from the original authorized source or a trusted team transfer and verify the files before analysis. Do not commit them or upload reviewer-identifying data to public services.
+There are no install/run commands yet because app code and dependency manifests have not been created. Add those commands here when the implementation is complete enough to run.
 
-## Run instructions
+## Build prompt
 
-There is no runnable application yet. Once the frontend and backend are implemented, their exact install and run commands will be added here. Until then, use the task guides and keep the repository focused on initialization and parallel work setup.
-
-## Sources and limitations
-
-Dataset sources and licensing checks must be recorded in the data source log before publication. Open Beauty Facts is crowd-sourced; review data is self-selected; association does not establish causation. See the supplied project report for the full research plan and limitations.
+The ready-to-use Antigravity brief is in [docs/ANTIGRAVITY_PROMPT.md](docs/ANTIGRAVITY_PROMPT.md). It describes the MVP scope, visual direction, technical stack, data/statistical rules and out-of-scope future features.

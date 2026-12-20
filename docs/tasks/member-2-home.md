@@ -1,27 +1,25 @@
-# Member 2 — Home Page and Visual Identity
+# Member 2 — Home Page
 
 **Branch:** `feature/home-page`
 
-## Own
+**Task size:** small; no backend or statistical programming.
 
-- Home/Overview page and its page-specific styles/components under `frontend/src/pages/`.
-- Responsive presentation of project purpose, research questions and dataset overview.
+## Folder ownership
 
-## Design direction
+- `frontend/src/pages/home/` — Home / Overview content and page-specific styles/components.
+- Do not edit shared routing, navigation, dependencies, API types or another page without coordinating with Member 1.
 
-Use warm ivory `#F8F4EC`, soft sage `#A6AD91`, forest green `#35483A`, dusty rose `#D7A9A0`, warm beige `#E9DDCC` and charcoal `#38352F`. Use a classic editorial serif heading with a readable sans-serif body. Keep botanical details restrained, text readable and layouts responsive.
+## Finish checklist
 
-## Finish
-
-- [ ] State the title, “Discovering Skincare Trends with Data” tagline and educational purpose.
-- [ ] Introduce the two datasets and clearly label counts as pending verification if they are not yet confirmed.
-- [ ] Show the three research questions and link into the corresponding analysis pages when routes are available.
-- [ ] Summarize the planned statistical methods without presenting uncalculated findings.
-- [ ] Build a responsive hero and overview layout that matches the shared visual direction.
-- [ ] Use existing shared navigation/components; coordinate before changing them.
-- [ ] Check keyboard focus, contrast, mobile/tablet layout and empty/loading states if data is shown.
-- [ ] Add screenshots and verification notes to your pull request.
+- [ ] Build a clear hero with “Glow & Grow” and “Discovering Skincare Trends with Data.”
+- [ ] Explain in beginner-friendly language that this is a statistics research dashboard, not a store.
+- [ ] Present the three research questions, dataset overview and the eight planned course methods.
+- [ ] Use actual verified dataset information when available; otherwise mark counts as pending verification.
+- [ ] Provide clear links/buttons to the analysis areas using the shared route contract from Member 1.
+- [ ] Follow the botanical editorial style: ivory `#F8F4EC`, sage `#A6AD91`, forest green `#35483A`, dusty rose `#D7A9A0`, beige `#E9DDCC`, charcoal `#38352F`; serif headings and readable body font.
+- [ ] Make the page work at phone, tablet and desktop sizes with readable contrast and keyboard focus.
+- [ ] Submit a PR with screenshots and a short verification note.
 
 ## Done when
 
-The page communicates what is being studied, where data comes from and what the user can explore, with no fabricated results and no broken navigation.
+A lecturer or first-time visitor understands the project purpose and can reach the MVP sections, with no fabricated findings or broken links.
