@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Frontend
+node_modules/
+dist/
+.vite/
+
+# Local configuration and generated outputs
+.env
+.env.*
+!.env.example
+datasets/processed/
+*.log
+
+# Large raw Sephora review chunks (keep local under sephora/)
+sephora/reviews_*.csv
