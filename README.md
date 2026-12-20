@@ -34,9 +34,9 @@ The five Sephora review chunks in this checkout total about 530 MB and are inten
 
 ## Team
 
-- Member 1 / project lead: backend, real data, statistics, integration and final QA — `feature/statistical-analysis`.
-- Member 2: bounded Home / Overview page task — `feature/home-page`.
-- Member 3: bounded Dataset Explorer, data documentation and basic QA — `feature/dataset-documentation`.
+- Member 1 / project lead: visual design system, Home page, backend, real data, statistics and integration — `feature/statistical-analysis`.
+- Member 2: bounded Dataset Explorer page task — `feature/dataset-explorer`.
+- Member 3: data dictionary, lecturer guide and basic QA — `feature/documentation-qa`.
 
 Read [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md) before starting and use the exact file ownership checklists in `docs/tasks/`.
 

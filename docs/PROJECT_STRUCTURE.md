@@ -10,8 +10,8 @@ Star_Grow/
 │   │   ├── layouts/             # shared shell and navigation
 │   │   ├── components/          # shared buttons, cards, states
 │   │   ├── pages/
-│   │   │   ├── home/            # Member 2
-│   │   │   ├── datasets/        # Member 3
+│   │   │   ├── home/            # Member 1: UI design and overview
+│   │   │   ├── datasets/        # Member 2: bounded explorer page
 │   │   │   ├── ingredients/     # Member 1 integration
 │   │   │   ├── ratings/         # Member 1 integration
 │   │   │   ├── statistics/      # Member 1 integration
@@ -38,6 +38,7 @@ Star_Grow/
 │   ├── demo/                    # final lecturer walkthrough
 │   ├── DATA_DICTIONARY.md
 │   ├── STATISTICAL_METHODS.md
+│   ├── qa-notes.md              # Member 3
 │   └── ANTIGRAVITY_PROMPT.md
 ├── README.md
 └── TEAM_WORKFLOW.md
@@ -47,13 +48,13 @@ Star_Grow/
 
 | Area | Owner | Notes |
 |---|---|---|
-| `backend/`, `frontend/src/pages/ingredients`, `ratings`, `statistics`, `findings` | Member 1 | Own data, methods, API, integration and final quality control; do not own visual design |
-| `frontend/src/pages/home` | Member 2 | Home content and page-specific styling only; use the shared design direction |
-| `frontend/src/pages/datasets`, `docs/` | Member 3 | Dataset Explorer content, data dictionary and lecturer user guide |
-| `frontend/src/app`, `layouts`, shared components, dependencies and shared types | Member 1 coordinates | Agree interface before changes; avoid simultaneous edits |
+| `backend/`, all page visual direction, `frontend/src/pages/home`, `ingredients`, `ratings`, `statistics`, `findings` | Member 1 | Own design system, shared UI, data, methods, API, integration and final quality control |
+| `frontend/src/pages/datasets` | Member 2 | Build the small Dataset Explorer page using Member 1's shared visual system and API contract |
+| `docs/` (data dictionary, demo guide and QA notes) | Member 3 | Data documentation, lecturer user guide and basic QA notes |
+| `frontend/src/app`, `layouts`, shared components, dependencies and shared types | Member 1 | Own and coordinate shared app foundation |
 | Root setup files | Member 1 coordinates | Changes to dependencies/configuration are proposed in a focused PR |
 
-Member 2 and Member 3 have bounded, beginner-friendly deliverables. They should not need to write statistics or modify backend internals. Member 1 should publish the agreed page/API interface before teammates wire pages to dynamic data; until then, teammates can prepare page structure and clearly labeled states without inventing results.
+Member 2 and Member 3 have bounded, beginner-friendly deliverables. They should not need to create the visual identity, write statistics or modify backend internals. Member 1 owns the visual identity and should publish the design tokens and page/API interface before Member 2 wires the Dataset Explorer to dynamic data; until then, Member 2 can prepare page structure and clearly labeled states without inventing results.
 
 ## MVP page sequence
 

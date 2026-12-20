@@ -42,14 +42,14 @@ Do not implement authentication, profiles, recommendations, an AI assistant/chat
 
 ## Team boundaries
 
-- Member 1 (project lead) owns architecture, preprocessing, backend statistics, analysis pages, integration and final QC; Member 1 is not the UI designer.
-- Member 2 owns the beginner-friendly Home page and its page-specific styling only.
-- Member 3 owns the beginner-friendly Dataset Explorer, data dictionary and lecturer user guide/basic QA.
+- Member 1 (project lead) is the UI designer and owns the visual identity, shared shell, Home page, architecture, preprocessing, backend statistics, analysis pages, integration and final QC.
+- Member 2 owns the small Dataset Explorer page task and follows Member 1’s shared design tokens and API contract; no statistics or backend internals.
+- Member 3 owns the data dictionary, lecturer user guide and basic QA notes; no UI design, statistics or backend programming.
 - Respect the separate feature branches and ownership described in `TEAM_WORKFLOW.md`. Avoid unrelated edits and coordinate shared routing/API contracts.
 
 ## Build and demo expectations
 
-Implement in small reviewable phases: architecture and data audit; shared shell/contracts; backend data/statistical services; pages; charts/filters; documentation and demo journey. Keep `main` stable. Provide exact install/run instructions, dependency files, meaningful validation/tests for implemented behavior, and a lecturer demo path that walks from the Home page to findings. Use accessible labels and explain statistical limits in plain English. Do not claim a feature works unless it is implemented and checked.
+Implement in small reviewable phases: architecture and data audit; Member 1’s visual system/shared shell/contracts; backend data/statistical services; pages; charts/filters; documentation and demo journey. Keep `main` stable. Provide exact install/run instructions, dependency files, meaningful validation/tests for implemented behavior, and a lecturer demo path that walks from the Home page to findings. Use accessible labels and explain statistical limits in plain English. Do not claim a feature works unless it is implemented and checked.
 
 Before coding, give a brief repository/data assessment and proposed phase order. Then implement the MVP in manageable changes, honoring the repository structure and team ownership.
 
