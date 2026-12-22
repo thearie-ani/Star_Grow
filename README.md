@@ -1,51 +1,55 @@
 # Glow & Grow
 
-**Discovering Skincare Trends with Data** — a statistics course MVP by team `hallo_mate`.
+**Discovering Skincare Trends with Data** — a botanical editorial statistics journal by team `hallo_mate`.
 
-Glow & Grow is an educational skincare analytics dashboard. It helps users explore ingredient patterns, product categories, customer ratings and prices, and understand the course statistics behind the findings. It is not a skincare shop or medical advice tool.
+The app explores ingredient text in Global Cosmetics and price, catalogue ratings, and reviews in Sephora data. It is a research and teaching tool, not shopping or medical advice.
 
-## Research questions
+## Run locally
 
-1. What are the most common ingredients in skincare products?
-2. Do customer ratings differ between skincare product categories?
-3. Is product price related to customer ratings?
+Use Python 3.10 or newer from the repository root:
 
-Planned methods cover Lectures 1–8: descriptive statistics, EDA, probability/distributions, hypothesis testing, ANOVA, chi-square, correlation/regression and time series when supported by actual date data.
+```powershell
+python -m pip install -r backend/requirements.txt
+python backend/run.py
+```
 
-## Current setup status
+Open <http://127.0.0.1:8000>. If that port is already in use, stop the other server with Ctrl+C in its terminal or run `python backend/run.py --port 8001` and open <http://127.0.0.1:8001>.
 
-The repository has its team documentation, data inventory, folder structure and branches. **Application source code has not been implemented yet.** The next step is to build the MVP in small pieces following `docs/PROJECT_STRUCTURE.md` and the task guides.
+The API reads the raw CSVs in their current folders. It never moves or modifies them. Review CSVs are read in chunks on the backend, only when the review analysis is opened; review text and author IDs are not returned by the API.
 
-## Repository map
+## Data and analysis units
 
-See [Project Structure](docs/PROJECT_STRUCTURE.md) for the full file ownership map. Main areas:
+- `global_cosmetics/cosmetics.csv`: **3,913 rows × 56 columns**, one product record; used for ingredient frequency, ingredient counts, category mix and recorded claims.
+- `sephora/product_info.csv`: **8,494 rows × 27 columns**, one product record or variation; used for product price and catalogue rating.
+- `sephora/reviews_*.csv`: five local review chunks, **1,094,411 review rows**; used for review-rating and recommendation summaries and submission-month trends. Reviews repeat products, so review-level rates are descriptive; category mean ratings also use each product’s average review rating.
 
-- `frontend/` — React/TypeScript user interface (structure prepared; no app code yet).
-- `backend/` — FastAPI data and statistics services (structure prepared; no app code yet).
-- `global_cosmetics/` — supplied Open Beauty Facts dataset and dictionary.
-- `sephora/` — product data; review chunks are local-only because of size.
-- `docs/` — methods, task checklists, data dictionary, demo outline and Antigravity prompt.
+These are raw dimensions, not a single cleaned sample size. Missing numeric fields are excluded per calculation. Exact duplicate rows and repeated key values are reported; IDs are not automatically dropped because variations can be meaningful. Review chunk row indices restart per file and are not treated as global review IDs.
 
-## Data and accuracy
+Ingredient tokens are conservatively split on commas and semicolons, counted once per eligible product, and not synonym-merged. Global Cosmetics includes personal-care categories beyond skincare. Missing ingredient text means unrecorded, not zero. Ingredient images are illustrative botanical photography because the sources do not include ingredient-specific images.
 
-The report’s dataset sizes are expected values, not verified counts. Inspect the actual CSVs and document cleaning before displaying final dimensions or results. Global Cosmetics is crowd-sourced, reviews are self-selected, and these data do not represent Cambodian consumers. Association does not prove causation.
+## API
 
-The five Sephora review chunks in this checkout total about 530 MB and are intentionally ignored by Git; some exceed GitHub’s 100 MB file limit. Keep authorized copies under `sephora/` locally. Never force-add the files. Backend processing must aggregate data without sending the full review set to the browser.
+Interactive endpoint documentation: <http://127.0.0.1:8000/docs>.
 
-## Team
+- `/api/datasets`, `/api/datasets/{id}/preview`, `/api/datasets/{id}/quality`
+- `/api/ingredients`, `/api/ratings`, `/api/statistics`, `/api/reviews`, `/api/findings`
+- `/api/overview`, `/api/health`
 
-- Member 1 / project lead: visual design system, Home page, backend, real data, statistics and integration — `feature/statistical-analysis`.
-- Member 2: bounded Dataset Explorer page task — `feature/dataset-explorer`.
-- Member 3: data dictionary, lecturer guide and basic QA — `feature/documentation-qa`.
+The statistic endpoint reports descriptive summaries, probability and bootstrap sampling distribution, Welch comparisons, ANOVA with assumption checks and fallback, categorical tests with expected counts, correlations and robust regression. The review endpoint reports month activity and an additive seasonal decomposition where at least two complete years are present. Submission month is not product-use season.
 
-Read [TEAM_WORKFLOW.md](TEAM_WORKFLOW.md) before starting and use the exact file ownership checklists in `docs/tasks/`.
+## Verification
 
-## Start working
+Run the backend unit tests from the repository root:
 
-The feature branches exist locally in the project lead’s checkout. GitHub was unreachable during initialization, so remote publication must happen when connectivity is available. After `main` is pushed, each teammate should clone the repository and check out their existing remote branch, as described in `TEAM_WORKFLOW.md`.
+```powershell
+python -m unittest discover -s backend/tests -v
+```
 
-There are no install/run commands yet because app code and dependency manifests have not been created. Add those commands here when the implementation is complete enough to run.
+The local app serves both the static frontend and the API. The six navigation areas are Home, Dataset Explorer, Ingredient Insights, Rating & Price, Statistical Lab and Research Findings. The five non-home areas are implemented in `frontend/src/pages/research.js`.
 
-## Build prompt
+## Sources
 
-The ready-to-use Antigravity brief is in [docs/ANTIGRAVITY_PROMPT.md](docs/ANTIGRAVITY_PROMPT.md). It describes the MVP scope, visual direction, technical stack, data/statistical rules and out-of-scope future features.
+- [Global Cosmetics dataset](https://huggingface.co/datasets/EduDevCommons/global-cosmetics) and [Open Beauty Facts](https://world.openbeautyfacts.org/)
+- [Sephora Products and Skincare Reviews](https://www.kaggle.com/datasets/nadyinky/sephora-products-and-skincare-reviews)
+
+The datasets do not establish Cambodian consumer behavior or causation between an ingredient, a price, and an outcome.
