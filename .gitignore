@@ -21,3 +21,7 @@ datasets/processed/*
 # Large raw Sephora review chunks stay local and are streamed by the backend.
 sephora/reviews_*.csv
 datasets/raw/sephora/reviews_*.csv
+
+# Reproducible analysis-ready product datasets
+!datasets/processed/global_cosmetics_analysis_ready.csv
+!datasets/processed/sephora_skincare_analysis_ready.csv

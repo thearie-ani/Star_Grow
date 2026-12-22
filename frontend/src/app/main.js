@@ -1,10 +1,10 @@
 const labels = {
-  home: 'Overview',
-  datasets: 'Dataset explorer',
-  ingredients: 'Ingredient insights',
-  ratings: 'Rating & price',
-  statistics: 'Statistical lab',
-  findings: 'Research findings',
+  home: 'Start here',
+  datasets: 'Data files',
+  ingredients: 'Ingredients',
+  ratings: 'Ratings & prices',
+  statistics: 'Project results',
+  findings: 'Research answers',
 };
 
 let state = {

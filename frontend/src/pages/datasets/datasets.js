@@ -5,7 +5,7 @@
   const esc = value => String(value ?? '—').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const n = (value, digits = 0) => value == null || !Number.isFinite(Number(value)) ? '—' : Number(value).toLocaleString('en-US', { maximumFractionDigits: digits });
   const empty = message => `<div class="empty">${esc(message)}</div>`;
-  const header = () => `<div class="page-head"><div class="eyebrow">DATA SOURCES</div><h1 class="title">Dataset Explorer</h1><p class="subtitle">Inspect where each table came from, what one row represents, which fields it contains, and where information is missing.</p></div>`;
+  const header = () => `<div class="page-head"><div class="eyebrow">YOUR PROJECT FILES</div><h1 class="title">Data files</h1><p class="subtitle">See where the project data came from, how many product records are in each file, and which information is blank.</p></div>`;
 
   function table(rows, columns) {
     if (!rows?.length) return empty('No preview rows were returned by the API.');
@@ -49,7 +49,7 @@
     if (!Array.isArray(datasets)) return empty('Dataset metadata is unavailable. Check that the local API is running.');
     if (!datasets.length) return empty('The API did not find any configured dataset files.');
     return `${header()}<div class="dataset-grid">${datasets.map(datasetCard).join('')}</div>
-      <div class="data-note"><strong>Missing does not mean zero.</strong> Blank ingredient text means the source did not record a list. Numeric summaries exclude missing or invalid values only for calculations that need them; analysis never modifies the source CSVs.</div>`;
+      <div class="data-note"><strong>About blank fields:</strong> a blank ingredient list means it was not recorded. It does not mean the product has no ingredients. The analysis reads the source files without changing them.</div>`;
   }
 
   async function load() {

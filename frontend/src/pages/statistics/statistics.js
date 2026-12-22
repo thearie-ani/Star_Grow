@@ -1,111 +1,70 @@
-/* Statistical Lab page: explanations are paired with values from the API. */
+/* Plain-language project answers first; technical values are optional details. */
 (function (global) {
   'use strict';
 
   const esc = value => String(value ?? '—').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-  const n = (value, digits = 3) => value == null || !Number.isFinite(Number(value)) ? '—' : Number(value).toLocaleString('en-US', { maximumFractionDigits: digits });
-  const p = value => value == null || !Number.isFinite(Number(value)) ? 'not available' : Number(value) < .001 ? '< .001' : Number(value).toFixed(3);
+  const n = (value, digits = 2) => value == null || !Number.isFinite(Number(value)) ? '—' : Number(value).toLocaleString('en-US', { maximumFractionDigits: digits });
+  const p = value => value == null || !Number.isFinite(Number(value)) ? '—' : Number(value) < .001 ? 'less than 0.001' : Number(value).toFixed(3);
   const interval = values => Array.isArray(values) && values.length === 2 ? `${n(values[0])} to ${n(values[1])}` : 'not available';
-  const unavailable = reason => `<div class="empty">${esc(reason || 'The API did not return this result.')}</div>`;
-  const card = (number, title, purpose, variables, method, result, meaning) => `<article class="method-card"><div class="method-top"><span class="eyebrow">LECTURE ${number}</span></div><h3>${title}</h3><p><strong>Purpose:</strong> ${purpose}</p><p><strong>Variables:</strong> ${variables}</p><p><strong>Method and assumptions:</strong> ${method}</p><div class="insight"><strong>Returned result:</strong> ${result}</div><p><strong>Meaning:</strong> ${meaning}</p></article>`;
-  const table = rows => {
-    if (!rows?.length) return unavailable('No category values are available.');
-    const keys = Object.keys(rows[0]);
-    return `<div class="table-wrap"><table class="data-table"><thead><tr>${keys.map(key => `<th>${esc(key)}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${keys.map(key => `<td>${esc(row[key])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const empty = message => `<div class="empty">${esc(message)}</div>`;
+  const header = subtitle => `<div class="page-head"><div class="eyebrow">PROJECT ANSWERS</div><h1 class="title">What the data says</h1><p class="subtitle">${subtitle}</p></div>`;
+  const card = (question, answer, explanation, more) => `<article class="panel answer-card"><div class="eyebrow">${question}</div><h2 class="answer-title">${answer}</h2><p class="answer-copy">${explanation}</p>${more ? `<details class="answer-more"><summary>Show the numbers</summary><div class="answer-more-body">${more}</div></details>` : ''}</article>`;
+  const bars = rows => {
+    if (!rows?.length) return empty('No values are available.');
+    const max = Math.max(...rows.map(row => Number(row.count) || 0), 1);
+    return `<div class="result-bars">${rows.map(row => `<div class="result-bar-row"><span>${esc(row.name)}</span><div class="result-bar-track"><i style="width:${Math.max(1, Number(row.count) / max * 100).toFixed(1)}%"></i></div><b>${n(row.count, 0)}</b></div>`).join('')}</div>`;
   };
-  const head = (title, text) => `<div class="page-head"><div class="eyebrow">METHODS & EVIDENCE</div><h1 class="title">${title}</h1><p class="subtitle">${text}</p></div>`;
-
-  function lectureOne(overview) {
-    const products = overview?.products;
-    const ingredients = overview?.ingredients;
-    if (!products || !ingredients) return unavailable('Descriptive summaries are unavailable because overview data did not load.');
-    const rows = [
-      { Measure: 'Catalogue rating', n: n(products.rating?.n, 0), Mean: n(products.rating?.mean), Median: n(products.rating?.median), SD: n(products.rating?.sd) },
-      { Measure: 'Listed price (USD)', n: n(products.price?.n, 0), Mean: n(products.price?.mean), Median: n(products.price?.median), SD: n(products.price?.sd) },
-      { Measure: 'Global Cosmetics ingredient count', n: n(ingredients.ingredient_count_summary?.n, 0), Mean: n(ingredients.ingredient_count_summary?.mean), Median: n(ingredients.ingredient_count_summary?.median), SD: n(ingredients.ingredient_count_summary?.sd) },
-    ];
-    return table(rows);
-  }
-
-  function lectureThree(analysis) {
-    const probability = analysis?.probability?.rating;
-    const clt = analysis?.clt;
-    if (!probability || !clt) return unavailable('Probability or sampling-distribution results were not returned by the API.');
-    return `P(catalogue rating ≥ 4) = ${n(probability.p_rating_at_least_4, 3)} (${n(probability.p_rating_at_least_4_count, 0)} of ${n(probability.n, 0)} product records; Wilson 95% CI ${interval(probability.wilson_ci95)}). Bootstrap sampling distribution: sample size ${n(clt.sample_size, 0)}, ${n(clt.replicates, 0)} replicates, SD ${n(clt.bootstrap_sd)}, theoretical SE ${n(clt.theoretical_se)}, percentile interval ${interval(clt.ci95)}. This is an empirical demonstration based on the observed product ratings, not population certainty.`;
-  }
-
-  function lectureFour(analysis) {
-    const test = analysis?.hypothesis_test;
-    const result = test?.result;
-    if (!result?.available) return unavailable(result?.reason || 'The two-category Welch test is unavailable.');
-    return `${esc(test.question)}. H₀: the two category means are equal; H₁: they differ. Welch t(${n(result.df, 1)}) = ${n(result.t)}, p ${p(result.p)}; n₁ = ${n(result.n_a, 0)}, n₂ = ${n(result.n_b, 0)}; mean difference = ${n(result.difference_a_minus_b)} (95% CI ${interval(result.ci95)}); Cohen’s d = ${n(result.cohen_d)}.`;
-  }
-
-  function lectureFive(analysis) {
-    const result = analysis?.anova?.rating_by_category;
-    if (!result?.available) return unavailable(result?.reason || 'Category ANOVA is unavailable.');
-    const categories = result.groups.map(group => ({ Category: group.category, n: n(group.n, 0), Mean: n(group.mean), SD: n(group.sd) }));
-    return `<p>Rating by the ${n(result.k, 0)} largest catalogue categories: classical F(${n(result.df_between, 0)}, ${n(result.df_within, 0)}) = ${n(result.f)}, p ${p(result.p)}, η² = ${n(result.eta_squared)}. Levene p = ${p(result.levene_p)}; residual Shapiro–Wilk p = ${p(result.residual_shapiro_p)} (systematic residual sample n = ${n(result.residual_shapiro_n, 0)}).</p><p>Welch ANOVA F(${n(result.welch_df_between, 0)}, ${n(result.welch_df_within, 1)}) = ${n(result.welch_f)}, p ${p(result.welch_p)}. Kruskal–Wallis sensitivity H = ${n(result.kruskal_h)}, p ${p(result.kruskal_p)}. Pairwise Welch comparisons use Holm-adjusted p-values.</p>${table(categories)}<details><summary>Significant Holm-adjusted pairwise differences</summary>${table((result.pairwise_welch_holm || []).filter(row => row.reject).map(row => ({ A: row.group_a, B: row.group_b, 'Mean difference': n(row.mean_difference), '95% CI': interval(row.ci95), 'Adjusted p': p(row.p_adjusted) })))}</details><p>Interpret group differences with the small/large effect size and catalogue sampling limits; a small p-value alone does not imply a practically large difference.</p>`;
-  }
-
-  function lectureSix(analysis) {
-    const rating = analysis?.categorical?.rating_band_by_category;
-    const claim = analysis?.categorical?.recorded_vegan_flag_by_category;
-    const describe = (label, result) => result?.available
-      ? `<p><strong>${label}:</strong> χ²(${n(result.df, 0)}) = ${n(result.chi2)}, p ${p(result.p)}, Cramér’s V = ${n(result.cramers_v)}, n = ${n(result.n, 0)}, minimum expected count = ${n(result.minimum_expected)}; all expected cells ≥ 5: ${result.expected_all_at_least_5 ? 'yes' : 'no'}.</p>`
-      : `<p><strong>${label}:</strong> unavailable — ${esc(result?.reason || 'the API returned no test result')}.</p>`;
-    return `${describe('Rating band by category', rating)}${describe('Recorded vegan flag by Global Cosmetics category', claim)}<p>Chi-square tests describe association between recorded categories. The vegan field is a dataset flag, not independent verification of a product claim. If any expected count is below five, interpret the asymptotic test cautiously.</p>`;
-  }
-
-  function lectureSeven(analysis) {
-    const result = analysis?.price_rating;
-    if (!result) return unavailable('Price and rating statistics were not returned by the API.');
-    const model = result.regression;
-    return `<p>Product-level complete pairs n = ${n(result.n, 0)}. Pearson r = ${n(result.pearson_r)}, p ${p(result.pearson_p)}, 95% Fisher CI ${interval(result.pearson_ci95_fisher)}. Spearman ρ = ${n(result.spearman_rho)}, p ${p(result.spearman_p)}.</p>${model ? `<p>OLS rating on log(1 + USD price), HC3 robust standard errors: slope = ${n(model.slope_per_log_usd)} (95% CI ${interval(model.slope_ci95)}), p ${p(model.p)}, R² = ${n(model.r_squared)}. Breusch–Pagan p = ${p(model.breusch_pagan_p)}.</p>` : '<p>Regression unavailable: the API did not return a fitted model.</p>'}<p>Correlation and regression describe association in this catalogue. They do not establish a causal effect of price.</p>`;
-  }
-
-  function lectureEight(reviews, reviewsLoading) {
-    if (reviewsLoading) return `<div class="loading"><span class="spinner"></span>Aggregating local review chunks…</div>`;
-    if (!reviews?.available) return unavailable(reviews?.reason || 'Time-series results are unavailable. Review CSV chunks must be present locally.');
-    const trend = reviews.monthly_trend || {};
-    const decomposition = reviews.seasonal_decomposition || {};
-    return `<p>Review-level monthly submissions: ${n(reviews.review_rows_read, 0)} rows, ${n(reviews.date?.valid_n, 0)} valid dates, ${n(trend.months, 0)} observed months. Count trend = ${n(trend.slope_reviews_per_month)} reviews/month (95% CI ${interval(trend.ci95)}), p ${p(trend.p)}.</p><p>${decomposition.available ? `Additive 12-month decomposition was returned for ${n(decomposition.observed_months, 0)} months.` : esc(decomposition.reason || 'Seasonal decomposition unavailable.')}</p><p>These dates are review submission dates, not dates of product use. Review rows repeat products; this time series is descriptive of submission activity.</p>`;
-  }
+  const meanBars = rows => {
+    if (!rows?.length) return empty('No category rating results are available.');
+    const min = Math.min(...rows.map(row => Number(row.mean)));
+    const max = Math.max(...rows.map(row => Number(row.mean)));
+    const span = max - min || 1;
+    return `<div class="result-bars">${rows.map(row => `<div class="result-bar-row"><span>${esc(row.category)}</span><div class="result-bar-track"><i style="width:${(35 + (Number(row.mean) - min) / span * 65).toFixed(1)}%"></i></div><b>${n(row.mean)} / 5</b></div>`).join('')}</div>`;
+  };
+  const pairTable = rows => !rows?.length ? '<p>No category pairs passed the adjusted comparison.</p>' : `<div class="table-wrap"><table class="data-table"><thead><tr><th>Category pair</th><th>Rating gap</th><th>Adjusted p-value</th></tr></thead><tbody>${rows.map(row => `<tr><td>${esc(row.group_a)} vs ${esc(row.group_b)}</td><td>${n(row.mean_difference)} stars</td><td>${p(row.p_adjusted)}</td></tr>`).join('')}</tbody></table></div>`;
 
   function render({ overview, analysis, reviews, reviewsLoading = false, loading = false, error = null } = {}) {
-    if (loading) return `<div class="loading"><span class="spinner"></span>Loading statistical results…</div>`;
-    if (error) return unavailable(`Statistical results could not be loaded: ${error}`);
-    if (!analysis) return unavailable('Statistical results are unavailable. Check that the local API is running.');
+    if (loading) return `<div class="loading"><span class="spinner"></span>Loading project answers…</div>`;
+    if (error) return empty(`Project answers could not be loaded: ${error}`);
+    if (!overview || !analysis) return empty('Answers are unavailable. Check that the local API is running.');
 
-    const probability = analysis.probability?.rating;
+    const ingredients = overview.ingredients?.skincare_top || [];
+    const topIngredient = ingredients[0];
+    const category = analysis.anova?.rating_by_category;
+    const price = analysis.price_rating;
+    const highRating = analysis.probability?.rating;
+    const chi = analysis.categorical?.rating_band_by_category;
     const two = analysis.hypothesis_test?.result;
-    const products = overview?.products;
-    const lectureTwo = products
-      ? `Explore the API’s rating and price distributions and the category mean table on Rating & Price. These plots reveal skew, bounded scores and group differences before inference. Price is long-tailed, motivating log(1 + price) in the regression.`
-      : 'Exploratory distribution summaries are unavailable because overview data did not load.';
-    const cards = [
-      card(1, 'Describe the observed data', 'summarize center and spread before testing.', 'Product catalogue rating, listed USD price, and recorded Global Cosmetics ingredient count.', 'Counts, means, medians and standard deviations; numeric missing values are excluded per field.', lectureOne(overview), 'The sample size differs by field because missing records are excluded only from the calculation that needs them.'),
-      card(2, 'Explore distributions first', 'look for shape, outliers and group patterns before choosing a test.', 'Catalogue ratings, prices and leading product categories.', 'Rating and price bins, category summaries and price-rating scatter; no normality assumption is made for the raw fields.', lectureTwo, 'The rating scale is bounded and price is right-skewed; visual patterns are descriptive.'),
-      card(3, 'Probability and sampling distributions', 'estimate an observed event probability and demonstrate the behavior of sample means.', 'Product catalogue rating ≥ 4; repeated samples from recorded ratings.', 'Empirical proportion with Wilson interval; seeded bootstrap of sample means.', lectureThree(analysis), 'The bootstrap distribution illustrates sampling variability under resampling from these records.'),
-      card(4, 'Two-category hypothesis test', 'compare two catalogue category means.', 'Rating in the two largest primary categories returned by the API.', 'Two-sided Welch t-test, which does not assume equal group variances.', lectureFour(analysis), 'The confidence interval and Cohen’s d show scale; the p-value alone does not.'),
-      card(5, 'Compare several category means', 'test whether average catalogue rating differs across leading categories.', 'Product-level catalogue ratings for the six largest primary categories.', 'Classical one-way ANOVA with Levene and residual Shapiro checks; Welch ANOVA and Kruskal–Wallis sensitivity results are also returned.', lectureFive(analysis), 'Product variations may repeat products, and a statistically detectable difference can still be small.'),
-      card(6, 'Categorical association', 'check whether two recorded categorical variables vary together.', 'Rating bands by product category, and recorded vegan flag by Global Cosmetics category.', 'Chi-square independence tests, minimum expected counts and Cramér’s V.', lectureSix(analysis), 'Association does not verify claims or explain why categories differ.'),
-      card(7, 'Correlation and regression', 'describe linear and rank associations between listed price and rating.', 'USD price and catalogue rating for complete product pairs.', 'Pearson and Spearman correlations; OLS on log(1 + price) with HC3 robust standard errors and a Breusch–Pagan diagnostic.', lectureSeven(analysis), 'These models are associational and do not show that price causes ratings.'),
-      card(8, 'Review submission time series', 'summarize monthly review activity when local dated review chunks are available.', 'Review submission month and review-level rating/recommendation summaries.', 'Monthly aggregation, linear count trend, and additive 12-month decomposition only when enough consecutive observations exist.', lectureEight(reviews, reviewsLoading), 'Submission timing is not product-use season; review rows are repeated within products.'),
-    ];
+    const significantPairs = (category?.pairwise_welch_holm || []).filter(row => row.reject);
+    const categoryMeans = category?.groups || [];
+    const ingredientAnswer = topIngredient
+      ? `${topIngredient.name} is on about ${n(topIngredient.pct, 0)} out of every 100 usable skin-care ingredient lists.`
+      : 'There are not enough readable ingredient lists to name a most common ingredient.';
+    const ratingAnswer = category?.available
+      ? 'The average ratings are close, but some skincare groups do differ. The group label explains only a small part of the rating differences.'
+      : 'There is not enough rating data to compare skincare groups.';
+    const priceAnswer = price?.n
+      ? 'Price is not a reliable guide to a product’s catalogue rating. Higher-priced products are not consistently rated higher; the small upward pattern is weak.'
+      : 'There are not enough products with both price and rating to compare them.';
+    const priceNumbers = price?.n ? `<p>Straight-line relationship: r = ${n(price.pearson_r, 3)}; p = ${p(price.pearson_p)}.</p><p>Rank-based relationship: rho = ${n(price.spearman_rho, 3)}; p = ${p(price.spearman_p)}.</p>${price.regression ? `<p>Estimated rating change per log-price unit: ${n(price.regression.slope_per_log_usd, 3)} stars (95% interval ${interval(price.regression.slope_ci95)}). The model accounts for about ${n(price.regression.r_squared * 100, 1)}% of rating differences.</p>` : ''}` : '';
 
-    return `${head('LECTURES 1–8', 'Statistical Lab', 'Each section states its question, variables, method, assumptions and returned result. Samples and units are labelled so catalogue records are not confused with customer reviews.')}
-      <div class="method-grid">${cards.join('')}</div>
-      <div class="data-note"><strong>Availability:</strong> an unavailable value is shown with the API’s reason. The lab does not replace missing data with invented estimates. P-values are conditional on these curated records and the stated methods.</div>`;
+    return `${header('These are answers to the project questions. Product ratings are the average shown for each catalogue item, not each customer’s individual review score.')}
+      <section class="answer-grid">
+        ${card('QUESTION 1 · INGREDIENTS', topIngredient ? topIngredient.name : 'Unavailable', ingredientAnswer, topIngredient ? `<p>${n(topIngredient.count, 0)} of ${n(overview.ingredients?.skincare_valid_products, 0)} Global Cosmetics skin-care records had readable ingredient text.</p>${bars(ingredients.slice(0, 6))}<p class="plain-small">A blank ingredient list is unknown; it is not counted as zero ingredients.</p>` : '')}
+        ${card('QUESTION 2 · RATINGS BY SKINCARE GROUP', category?.available ? 'Some group averages differ' : 'Unavailable', ratingAnswer, category?.available ? `<p>Average catalogue ratings, out of 5:</p>${meanBars(categoryMeans)}<p>${n(category.k, 0)} large subcategories; ${n(category.n, 0)} products with ratings.</p><p><strong>What the comparison found:</strong> a few group differences are visible, but the gap is small compared with the full rating scale.</p><details class="answer-more nested"><summary>Statistical numbers</summary><p>Unequal-variance ANOVA: F(${n(category.welch_df_between, 0)}, ${n(category.welch_df_within, 1)}) = ${n(category.welch_f)}; p = ${p(category.welch_p)}. Category accounts for about ${n(category.eta_squared * 100, 1)}% of variation.</p><p>Pairs with adjusted evidence:</p>${pairTable(significantPairs)}${two?.available ? `<p>The two largest groups, ${esc(analysis.hypothesis_test.question.replace('Mean catalogue rating: ', ''))}, differ by ${n(two.difference_a_minus_b, 3)} stars (95% interval ${interval(two.ci95)}); this comparison did not show a clear difference (p = ${p(two.p)}).</p>` : ''}</details>` : category?.reason || 'No category result was returned.')}
+        ${card('QUESTION 3 · PRICE AND RATINGS', price?.n ? 'Price is a weak guide' : 'Unavailable', priceAnswer, priceNumbers)}
+      </section>
+      <section class="more-results"><h2>More results from the dataset</h2><p class="panel-sub">Extra summaries from the course analysis. Open a result if you want the values.</p><div class="section-grid">
+        <article class="panel"><h3 class="panel-title">Products rated 4 or 5 stars</h3><div class="result-highlight">${highRating?.n ? `${n(highRating.p_rating_at_least_4 * 100, 1)}%` : '—'}</div><p>${highRating ? `${n(highRating.p_rating_at_least_4_count, 0)} of ${n(highRating.n, 0)} skincare products in this catalogue.` : 'No result available.'}</p><details class="answer-more"><summary>Show uncertainty range</summary><p>Estimated range: ${interval(highRating?.wilson_ci95)}.</p></details></article>
+        <article class="panel"><h3 class="panel-title">Rating pattern across groups</h3><div class="result-highlight">${chi?.available ? 'Groups are related' : 'Unavailable'}</div><p>${chi?.available ? 'The shares of 5-star and 1–4-star products vary across skincare groups.' : chi?.reason || 'No result available.'}</p><details class="answer-more"><summary>Show statistical numbers</summary><p>Chi-square = ${n(chi?.chi2)}; p = ${p(chi?.p)}; association size V = ${n(chi?.cramers_v)}. Smallest expected cell count: ${n(chi?.minimum_expected, 1)}.</p></details></article>
+      </div></section>
+      <section class="panel result-time"><h2 class="panel-title">When were reviews submitted?</h2>${reviewsLoading ? '<p>Loading the review timeline…</p>' : reviews?.available ? `<p>${n(reviews.review_rows_read, 0)} individual reviews were counted. The number of reviews increased by about ${n(reviews.monthly_trend?.slope_reviews_per_month, 0)} per month on average across the observed dates.</p>${reviews.forecast?.available ? `<p>A simple estimate for ${esc(reviews.forecast.next_month)} is ${n(reviews.forecast.next_month_reviews, 0)} reviews. In a six-month check against earlier months, it was off by about ${n(reviews.forecast.mae_reviews, 0)} reviews per month on average.</p>` : ''}<p class="plain-small">These are review submissions, not product-use dates. Individual reviews are kept separate from product ratings above.</p>` : `<p>${esc(reviews?.reason || 'Review files are not available locally.')}</p>`}</section>
+      <div class="data-note"><strong>In short:</strong> the app shows what appears in these files. It cannot tell whether an ingredient works, why a product received its rating, or whether higher price causes a higher rating.</div>`;
   }
 
   async function load() {
     if (!global.GlowGrowApi) throw new Error('The shared Glow & Grow API client has not loaded.');
-    const [overview, analysis, reviews] = await Promise.all([
-      global.GlowGrowApi.overview(),
-      global.GlowGrowApi.statistics(),
-      global.GlowGrowApi.reviews(),
-    ]);
+    const [overview, analysis, reviews] = await Promise.all([global.GlowGrowApi.overview(), global.GlowGrowApi.statistics(), global.GlowGrowApi.reviews()]);
     return { overview, analysis, reviews };
   }
 

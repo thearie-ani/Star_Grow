@@ -76,19 +76,25 @@ def _chi_square(table: pd.DataFrame):
 
 
 def analyze_products(products: pd.DataFrame, cosmetics: pd.DataFrame):
-    """Return transparent product-level inference plus descriptive probabilities."""
+    """Analyze the project's questions on Sephora skincare catalogue records."""
     p = products.copy()
     p["rating"] = pd.to_numeric(p.get("rating"), errors="coerce")
     p["price_usd"] = pd.to_numeric(p.get("price_usd"), errors="coerce")
-    category = p.get("primary_category", pd.Series(index=p.index, dtype=str)).fillna("Unknown")
+    primary = p.get("primary_category", pd.Series(index=p.index, dtype=str)).fillna("").astype(str).str.casefold()
+    skincare = p.loc[primary.eq("skincare")].copy()
+    # The main-category field identifies the skincare subset; secondary_category
+    # gives the skincare product groups used in the rating comparison.
+    category = skincare.get("secondary_category", pd.Series(index=skincare.index, dtype=str)).fillna("Unknown")
+    skincare["rating"] = pd.to_numeric(skincare.get("rating"), errors="coerce")
+    skincare["price_usd"] = pd.to_numeric(skincare.get("price_usd"), errors="coerce")
     top_categories = category.value_counts().head(6).index.tolist()
-    rated_top = p[category.isin(top_categories)].dropna(subset=["rating"])
+    rated_top = skincare[category.isin(top_categories)].dropna(subset=["rating"])
     groups = [(name, rated_top.loc[category.loc[rated_top.index] == name, "rating"]) for name in top_categories]
     two_groups = top_categories[:2]
-    a = p.loc[category == two_groups[0], "rating"] if two_groups else pd.Series(dtype=float)
-    b = p.loc[category == two_groups[1], "rating"] if len(two_groups) > 1 else pd.Series(dtype=float)
-    valid_rating = p["rating"].dropna()
-    valid_price_rating = p[["price_usd", "rating"]].dropna()
+    a = skincare.loc[category == two_groups[0], "rating"] if two_groups else pd.Series(dtype=float)
+    b = skincare.loc[category == two_groups[1], "rating"] if len(two_groups) > 1 else pd.Series(dtype=float)
+    valid_rating = skincare["rating"].dropna()
+    valid_price_rating = skincare[["price_usd", "rating"]].dropna()
     pearson = stats.pearsonr(valid_price_rating.price_usd, valid_price_rating.rating) if len(valid_price_rating) >= 3 else None
     spearman = stats.spearmanr(valid_price_rating.price_usd, valid_price_rating.rating) if len(valid_price_rating) >= 3 else None
     # Use log(1 + price) because the observed price range is strongly right-tailed.
@@ -110,9 +116,11 @@ def analyze_products(products: pd.DataFrame, cosmetics: pd.DataFrame):
     boot = rng.choice(sample, size=(2000, min(30, len(sample))), replace=True).mean(axis=1) if len(sample) else np.array([])
     clt = {"available": bool(len(boot)), "source_n": int(len(sample)), "sample_size": min(30, len(sample)), "replicates": int(len(boot)), "bootstrap_mean": float(boot.mean()) if len(boot) else None, "bootstrap_sd": float(boot.std(ddof=1)) if len(boot) > 1 else None, "theoretical_se": float(sample.std(ddof=1) / math.sqrt(min(30, len(sample)))) if len(sample) > 1 else None, "ci95": [float(v) for v in np.quantile(boot, [.025, .975])] if len(boot) else None, "seed": 20261221}
     # Product rating groups by category and star band for a categorical association check.
-    chi_frame = p.loc[category.isin(top_categories), ["rating"]].copy()
+    chi_frame = skincare.loc[category.isin(top_categories), ["rating"]].copy()
     chi_frame["category"] = category.loc[chi_frame.index]
-    chi_frame["rating_band"] = pd.cut(chi_frame.rating, bins=[0, 3, 4, 5.000001], labels=["1–3 stars", "4 stars", "5 stars"], include_lowest=True)
+    # Combine adjacent lower bands so the six-subcategory expected cells are
+    # large enough for the chi-square approximation; expose this definition.
+    chi_frame["rating_band"] = pd.cut(chi_frame.rating, bins=[0, 4, 5.000001], labels=["1–4 stars", "5 stars"], include_lowest=True)
     chi = _chi_square(pd.crosstab(chi_frame.category, chi_frame.rating_band))
     cosmetic = cosmetics.copy()
     cosmetic["category_group"] = cosmetic.get("category_group", pd.Series(index=cosmetic.index, dtype=str)).fillna("Unknown")
@@ -125,4 +133,4 @@ def analyze_products(products: pd.DataFrame, cosmetics: pd.DataFrame):
     ingredient_count = pd.to_numeric(cosmetic.get("ingredient_count", pd.Series(index=cosmetic.index, dtype=float)), errors="coerce")
     ing_groups = [(name, ingredient_count[cosmetic.category_group == name]) for name in cosmetic.category_group.value_counts().head(6).index]
     ing_anova = _anova(ing_groups)
-    return {"probability": {"rating": rating_probability}, "clt": clt, "hypothesis_test": {"question": f"Mean catalogue rating: {two_groups[0]} vs {two_groups[1]}" if len(two_groups) > 1 else "Mean rating comparison", "null": "The two category population means are equal.", "alternative": "The two category population means differ.", "result": _welch(a, b)}, "anova": {"rating_by_category": _anova(groups), "ingredient_count_by_global_category": ing_anova}, "categorical": {"rating_band_by_category": chi, "recorded_vegan_flag_by_category": claim_chi, "claim_note": "is_vegan is a recorded dataset flag; this test is not a verification of the claim."}, "price_rating": {"n": len(valid_price_rating), "pearson_r": r_value, "pearson_p": float(pearson.pvalue) if pearson else None, "pearson_ci95_fisher": fisher_ci, "spearman_rho": float(spearman.statistic) if spearman else None, "spearman_p": float(spearman.pvalue) if spearman else None, "regression": ({"predictor": "log(1 + price_usd)", "slope_per_log_usd": float(regression.params[1]), "intercept": float(regression.params[0]), "r_squared": float(regression.rsquared), "p": float(regression.pvalues[1]), "slope_ci95": [float(v) for v in regression.conf_int()[1]], "covariance": "HC3 heteroskedasticity-robust", "breusch_pagan_p": float(regression_bp[1]), "breusch_pagan_flag": bool(regression_bp[1] < .05)} if regression is not None else None)}, "interpretation_rules": ["All product catalogue analyses use product rows; product variations may not be independent products.", "P-values are conditional on the sampled catalogue and test assumptions; they do not establish practical importance or causation.", "The price regression uses log(1 + price_usd) and HC3 robust standard errors because price is long-tailed and residual variance is checked.", "Chi-square tables with any expected count below five are flagged; use a justified alternative or combine categories before inferential interpretation."]}
+    return {"scope": {"dataset": "Sephora product catalogue", "primary_category": "Skincare", "comparison_variable": "secondary_category", "unit": "product record", "records_in_scope": int(len(skincare)), "note": "Ratings are product-level catalogue averages, not individual review scores."}, "probability": {"rating": rating_probability}, "clt": clt, "hypothesis_test": {"question": f"Mean catalogue rating: {two_groups[0]} vs {two_groups[1]}" if len(two_groups) > 1 else "Mean rating comparison", "null": "The two category population means are equal.", "alternative": "The two category population means differ.", "result": _welch(a, b)}, "anova": {"rating_by_category": _anova(groups), "ingredient_count_by_global_category": ing_anova}, "categorical": {"rating_band_by_category": chi, "recorded_vegan_flag_by_category": claim_chi, "claim_note": "is_vegan is a recorded dataset flag; this test is not a verification of the claim."}, "price_rating": {"n": len(valid_price_rating), "pearson_r": r_value, "pearson_p": float(pearson.pvalue) if pearson else None, "pearson_ci95_fisher": fisher_ci, "spearman_rho": float(spearman.statistic) if spearman else None, "spearman_p": float(spearman.pvalue) if spearman else None, "regression": ({"predictor": "log(1 + price_usd)", "slope_per_log_usd": float(regression.params[1]), "intercept": float(regression.params[0]), "r_squared": float(regression.rsquared), "p": float(regression.pvalues[1]), "slope_ci95": [float(v) for v in regression.conf_int()[1]], "covariance": "HC3 heteroskedasticity-robust", "breusch_pagan_p": float(regression_bp[1]), "breusch_pagan_flag": bool(regression_bp[1] < .05)} if regression is not None else None)}, "interpretation_rules": ["Research-question ratings and price are analyzed on Sephora product records with primary_category = Skincare; category comparisons use secondary_category.", "Catalogue ratings are product-level averages, not individual review responses.", "P-values are conditional on the sampled catalogue and test assumptions; they do not establish practical importance or causation.", "The price regression uses log(1 + price_usd) and HC3 heteroskedasticity-robust standard errors because price is long-tailed and residual variance is checked.", "Chi-square tables with any expected count below five are flagged; use a justified alternative or combine categories before inferential interpretation."]}

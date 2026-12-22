@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy import stats
+import statsmodels.api as sm
 from statsmodels.tsa.seasonal import seasonal_decompose
 
 
@@ -77,13 +78,25 @@ def summarize_review_files(paths: tuple[str, ...], products_path: str):
     monthly_counts = pd.Series({row["month"]: row["reviews"] for row in month_rows}, dtype=float).sort_index()
     trend = None
     decomposition = {"available": False, "reason": "At least 24 consecutive observed months are needed for two seasonal cycles."}
-    if len(monthly_counts) >= 2:
-        trend = stats.linregress(np.arange(len(monthly_counts)), monthly_counts.to_numpy())
-        trend = {"months": int(len(monthly_counts)), "slope_reviews_per_month": float(trend.slope), "ci95": [float(trend.slope - stats.t.ppf(.975, len(monthly_counts)-2)*trend.stderr), float(trend.slope + stats.t.ppf(.975, len(monthly_counts)-2)*trend.stderr)] if len(monthly_counts) > 2 else None, "p": float(trend.pvalue) if len(monthly_counts) > 2 else None}
-    # Reindex missing months before checking period coverage.
     if len(monthly_counts):
         full_index = pd.period_range(monthly_counts.index.min(), monthly_counts.index.max(), freq="M").astype(str)
         monthly_counts = monthly_counts.reindex(full_index, fill_value=0)
+    if len(monthly_counts) >= 2:
+        x = sm.add_constant(np.arange(len(monthly_counts), dtype=float))
+        if len(monthly_counts) >= 4:
+            maxlags = min(12, max(1, len(monthly_counts) // 4))
+            fit = sm.OLS(monthly_counts.to_numpy(), x).fit(cov_type="HAC", cov_kwds={"maxlags": maxlags})
+            trend = {"months": int(len(monthly_counts)), "slope_reviews_per_month": float(fit.params[1]), "ci95": [float(v) for v in fit.conf_int()[1]], "p": float(fit.pvalues[1]), "inference": "OLS linear trend with Newey-West HAC standard errors", "hac_maxlags": maxlags}
+        else:
+            fit = sm.OLS(monthly_counts.to_numpy(), x).fit()
+            trend = {"months": int(len(monthly_counts)), "slope_reviews_per_month": float(fit.params[1]), "ci95": [float(v) for v in fit.conf_int()[1]], "p": float(fit.pvalues[1]), "inference": "OLS trend; fewer than four months, autocorrelation adjustment not available"}
+    forecast = {"available": False, "reason": "At least 18 consecutive months are needed for a 12-month training window and six-month holdout."}
+    if len(monthly_counts) >= 18:
+        holdout = min(6, len(monthly_counts) - 12)
+        values = monthly_counts.to_numpy(dtype=float)
+        predictions = np.array([values[i-3:i].mean() for i in range(len(values)-holdout, len(values))])
+        actual = values[-holdout:]
+        forecast = {"available": True, "method": "three-month moving-average baseline", "holdout_months": int(holdout), "holdout_start": str(monthly_counts.index[-holdout]), "holdout_end": str(monthly_counts.index[-1]), "mae_reviews": float(np.mean(np.abs(actual - predictions))), "next_month": str(pd.Period(monthly_counts.index[-1], freq="M") + 1), "next_month_reviews": float(values[-3:].mean()), "note": "Short-horizon activity estimate from review submissions; not a demand or product-use forecast."}
     if len(monthly_counts) >= 24:
         try:
             result = seasonal_decompose(monthly_counts, model="additive", period=12, extrapolate_trend="period")
@@ -100,4 +113,4 @@ def summarize_review_files(paths: tuple[str, ...], products_path: str):
             product_category_means.setdefault(cat, []).append(total / product_n[product_id])
     product_level_categories = [{"category": name, **_mean_ci(values)} for name, values in sorted(product_category_means.items(), key=lambda item: -len(item[1]))[:8]]
     top_category_recommendation = [{"category": name, "n": category_n[name], "recommended_n": category_rec[name], "rate": category_rec[name] / category_n[name]} for name in sorted(category_n, key=category_n.get, reverse=True)[:8]]
-    return {"available": bool(paths), "files": [Path(p).name for p in paths], "review_rows_read": rows, "duplicate_file_row_indices": duplicate_ids, "duplicate_handling": "No rows were dropped. The blank-header index restarts in each provided file chunk, so it is checked only within each chunk. Exact duplicate review-content checks are not performed; repeated reviews for a product are valid review-level observations.", "rating_n": valid_ratings, "rating_counts": review_rating_counts, "recommendation": {"yes": rec_yes, "no": rec_no, "missing": rec_missing, "rate_among_recorded": rec_yes / (rec_yes + rec_no) if rec_yes + rec_no else None}, "date": {"valid_n": parse_dates, "invalid_n": invalid_dates}, "monthly": month_rows, "monthly_trend": trend, "seasonal_decomposition": decomposition, "review_level_recommendation_by_category": top_category_recommendation, "product_level_mean_rating_by_category": product_level_categories, "unit_note": "Review observations repeat product IDs. Review-level summaries are descriptive; product-level category means give each product one row. Review text and author IDs are never returned."}
+    return {"available": bool(paths), "files": [Path(p).name for p in paths], "review_rows_read": rows, "duplicate_file_row_indices": duplicate_ids, "duplicate_handling": "No rows were dropped. The blank-header index restarts in each provided file chunk, so it is checked only within each chunk. Exact duplicate review-content checks are not performed; repeated reviews for a product are valid review-level observations.", "rating_n": valid_ratings, "rating_counts": review_rating_counts, "recommendation": {"yes": rec_yes, "no": rec_no, "missing": rec_missing, "rate_among_recorded": rec_yes / (rec_yes + rec_no) if rec_yes + rec_no else None}, "date": {"valid_n": parse_dates, "invalid_n": invalid_dates}, "monthly": month_rows, "monthly_trend": trend, "seasonal_decomposition": decomposition, "forecast": forecast, "review_level_recommendation_by_category": top_category_recommendation, "product_level_mean_rating_by_category": product_level_categories, "unit_note": "Review observations repeat product IDs. Review-level summaries are descriptive; product-level category means give each product one row. Review text and author IDs are never returned."}

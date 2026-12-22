@@ -35,7 +35,7 @@ Interactive endpoint documentation: <http://127.0.0.1:8000/docs>.
 - `/api/ingredients`, `/api/ratings`, `/api/statistics`, `/api/reviews`, `/api/findings`
 - `/api/overview`, `/api/health`
 
-The statistic endpoint reports descriptive summaries, probability and bootstrap sampling distribution, Welch comparisons, ANOVA with assumption checks and fallback, categorical tests with expected counts, correlations and robust regression. The review endpoint reports month activity and an additive seasonal decomposition where at least two complete years are present. Submission month is not product-use season.
+The statistics endpoint scopes the project questions to Sephora skincare records and reports probability, Welch group comparisons, ANOVA diagnostics, categorical association, correlation and robust regression. Review activity is kept at review level; monthly trend uncertainty uses HAC standard errors, and a three-month moving-average forecast is scored on a chronological holdout. Submission month is not product-use season.
 
 ## Verification
 
@@ -50,6 +50,8 @@ The local app serves both the static frontend and the API. The six navigation ar
 ## Full analysis notebook
 
 [`notebooks/GLOW_GROW_FULL_ANALYSIS.ipynb`](notebooks/GLOW_GROW_FULL_ANALYSIS.ipynb) documents source inspection, preparation rules, EDA, all eight lecture methods, review time series and dashboard-ready results. Install `matplotlib` and Jupyter in addition to the backend requirements before running all cells.
+
+The notebook writes the analysis-ready product files under `datasets/processed/` without changing source CSVs. To regenerate the lecturer report from the repository root, run `python notebooks/build_lecturer_report.py`. The current report is [`Glow_Grow_Statistical_Analysis_Report.docx`](Glow_Grow_Statistical_Analysis_Report.docx).
 
 ## Sources
 
