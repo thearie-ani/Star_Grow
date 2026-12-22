@@ -33,8 +33,9 @@ The six user-facing areas are Home, Dataset Explorer, Ingredient Insights, Ratin
 
 Member 1 tests the final app and prepares this journey: Home and research questions → datasets and limitations → ingredient patterns → rating/category and price analyses → one or more statistical methods → plain-language findings and limits. The report's expected counts are not findings.
 
-## MVP stack
+## Implemented MVP stack
 
-- Frontend: React, TypeScript, Vite, Tailwind CSS, Recharts and Lucide.
+- Frontend: semantic HTML, browser JavaScript modules and CSS. The app is served by FastAPI; it has no Node build step.
 - Backend: Python, FastAPI, Pandas, NumPy, SciPy and Statsmodels.
 - Data: CSV files in the two existing root folders; processed outputs, if needed, go under ignored `datasets/processed/`.
+- Automated checks: Python `unittest` cases in `backend/tests/`.

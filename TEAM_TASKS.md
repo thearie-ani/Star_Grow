@@ -8,14 +8,16 @@
 
 **Finish:**
 
-- [ ] Set the botanical editorial visual system (ivory `#F8F4EC`, sage `#A6AD91`, forest `#35483A`, dusty rose `#D7A9A0`, beige `#E9DDCC`, charcoal `#38352F`; serif headings and clear sans-serif body).
-- [ ] Build responsive shared navigation/shell and Home page that explains the project and routes to all five analytics areas.
-- [ ] Load existing files from `global_cosmetics/` and `sephora/` without moving or modifying raw files; verify actual dimensions and document cleaning.
-- [ ] Implement backend metadata/preview/quality endpoints and actual supported ingredient, rating, statistical and findings results.
-- [ ] Implement lectures 1–8 where data supports them, with suitable assumptions, sample sizes, p-values and effect sizes/intervals; explain unavailable methods honestly.
-- [ ] Define API response shapes early for Members 2 and 3; process reviews on the backend and keep them out of browser payloads.
-- [ ] Integrate both page groups and own all automated/manual, responsive, navigation and data-result testing.
-- [ ] Prepare the lecturer walkthrough and move a verified milestone from `dev` to `main`.
+- [x] Set the botanical editorial visual system (ivory `#F8F4EC`, sage `#A6AD91`, forest `#35483A`, dusty rose `#D7A9A0`, beige `#E9DDCC`, charcoal `#38352F`; serif headings and clear sans-serif body).
+- [x] Build responsive shared navigation/shell and Home page that explains the project and routes to all five analytics areas.
+- [x] Load existing files from `global_cosmetics/` and `sephora/` without moving or modifying raw files; verify actual dimensions and document cleaning.
+- [x] Implement backend metadata/preview/quality endpoints and actual supported ingredient, rating, statistical and findings results.
+- [x] Implement lectures 1–8 where data supports them, with suitable assumptions, sample sizes, p-values and effect sizes/intervals; explain unavailable methods honestly.
+- [x] Define API response shapes for Members 2 and 3; process reviews on the backend and keep them out of browser payloads.
+- [ ] Integrate both page groups and complete automated plus manual responsive, navigation and data-result testing. The local MVP is integrated; automated tests and API checks pass, but a visual browser pass remains.
+- [ ] Promote the verified milestone from `dev` to `main` after the feature is merged into the remote integration branch.
+
+**Member 1 verification:** `python -m unittest discover -s backend/tests -v` passes (6 tests). Local smoke checks returned HTTP 200 for health, dataset, preview, quality, ingredient, rating, statistics, findings and reviews endpoints. The review endpoint aggregated all 1,094,411 local rows without returning review text or author IDs. The feature branch is pushed. Opening the PR, visual browser QA, and merging/promoting the milestone are still pending; GitHub CLI is not installed in the current environment.
 
 **Done when:** the app runs from documented commands, all three questions are answered from actual supported data, every page is connected, testing passes and the lecturer journey works without misleading values.
 

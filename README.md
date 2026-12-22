@@ -1,32 +1,55 @@
 # Glow & Grow
 
-**Discovering Skincare Trends with Data** — a statistics course MVP by team `hallo_mate`.
+**Discovering Skincare Trends with Data** — a botanical editorial statistics journal by team `hallo_mate`.
 
-Glow & Grow is an educational analytics dashboard for skincare product ingredients, categories, ratings and prices. It is not a shopping or medical advice application.
+The app explores ingredient text in Global Cosmetics and price, catalogue ratings, and reviews in Sephora data. It is a research and teaching tool, not shopping or medical advice.
 
-## Research questions
+## Run locally
 
-1. What are the most common ingredients in skincare products?
-2. Do customer ratings differ between skincare product categories?
-3. Is product price related to customer ratings?
+Use Python 3.10 or newer from the repository root:
 
-The planned methods cover Lectures 1–8: descriptive statistics, EDA, probability/distributions, hypothesis testing, ANOVA, chi-square, correlation/regression and time series only when the real data supports it.
+```powershell
+python -m pip install -r backend/requirements.txt
+python backend/run.py
+```
 
-## Project state
+Open <http://127.0.0.1:8000>. If that port is already in use, stop the other server with Ctrl+C in its terminal or run `python backend/run.py --port 8001` and open <http://127.0.0.1:8001>.
 
-The repository has the folder structure, real dataset folders and team plan. Application source code and dependency manifests have not been implemented yet. See [PROJECT_FLOW.md](PROJECT_FLOW.md), [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) and [TEAM_TASKS.md](TEAM_TASKS.md).
+The API reads the raw CSVs in their current folders. It never moves or modifies them. Review CSVs are read in chunks on the backend, only when the review analysis is opened; review text and author IDs are not returned by the API.
 
-## The two datasets
+## Data and analysis units
 
-- `global_cosmetics/` contains `cosmetics.csv` and `data_dictionary.csv` from Global Cosmetics / Open Beauty Facts.
-- `sephora/` contains `product_info.csv` and five `reviews_*.csv` chunks from the Sephora products/reviews dataset.
+- `global_cosmetics/cosmetics.csv`: **3,913 rows × 56 columns**, one product record; used for ingredient frequency, ingredient counts, category mix and recorded claims.
+- `sephora/product_info.csv`: **8,494 rows × 27 columns**, one product record or variation; used for product price and catalogue rating.
+- `sephora/reviews_*.csv`: five local review chunks, **1,094,411 review rows**; used for review-rating and recommendation summaries and submission-month trends. Reviews repeat products, so review-level rates are descriptive; category mean ratings also use each product’s average review rating.
 
-Keep these folders and raw files in place. Expected row counts in the course report are not verified; inspect actual files and document cleaning before presenting counts or results. Large Sephora review chunks are Git-ignored because they total about 530 MB and some exceed GitHub's 100 MB file limit. Keep them locally in `sephora/`; process them on the backend and never send the full review data to the browser.
+These are raw dimensions, not a single cleaned sample size. Missing numeric fields are excluded per calculation. Exact duplicate rows and repeated key values are reported; IDs are not automatically dropped because variations can be meaningful. Review chunk row indices restart per file and are not treated as global review IDs.
 
-## Visual and technical direction
+Ingredient tokens are conservatively split on commas and semicolons, counted once per eligible product, and not synonym-merged. Global Cosmetics includes personal-care categories beyond skincare. Missing ingredient text means unrecorded, not zero. Ingredient images are illustrative botanical photography because the sources do not include ingredient-specific images.
 
-Use an elegant botanical/editorial style: warm ivory, soft sage, forest green, dusty rose, warm beige and charcoal, with serif headings and readable sans-serif body text. Planned stack: React/TypeScript/Vite/Tailwind/Recharts/Lucide and Python/FastAPI/Pandas/NumPy/SciPy/Statsmodels.
+## API
 
-## Git
+Interactive endpoint documentation: <http://127.0.0.1:8000/docs>.
 
-Work is integrated through `dev`; `main` remains stable. Feature PRs target `dev`. Member work ownership and branch commands are in [TEAM_TASKS.md](TEAM_TASKS.md).
+- `/api/datasets`, `/api/datasets/{id}/preview`, `/api/datasets/{id}/quality`
+- `/api/ingredients`, `/api/ratings`, `/api/statistics`, `/api/reviews`, `/api/findings`
+- `/api/overview`, `/api/health`
+
+The statistic endpoint reports descriptive summaries, probability and bootstrap sampling distribution, Welch comparisons, ANOVA with assumption checks and fallback, categorical tests with expected counts, correlations and robust regression. The review endpoint reports month activity and an additive seasonal decomposition where at least two complete years are present. Submission month is not product-use season.
+
+## Verification
+
+Run the backend unit tests from the repository root:
+
+```powershell
+python -m unittest discover -s backend/tests -v
+```
+
+The local app serves both the static frontend and the API. The six navigation areas are Home, Dataset Explorer, Ingredient Insights, Rating & Price, Statistical Lab and Research Findings. The five non-home areas are implemented in `frontend/src/pages/research.js`.
+
+## Sources
+
+- [Global Cosmetics dataset](https://huggingface.co/datasets/EduDevCommons/global-cosmetics) and [Open Beauty Facts](https://world.openbeautyfacts.org/)
+- [Sephora Products and Skincare Reviews](https://www.kaggle.com/datasets/nadyinky/sephora-products-and-skincare-reviews)
+
+The datasets do not establish Cambodian consumer behavior or causation between an ingredient, a price, and an outcome.
