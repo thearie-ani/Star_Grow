@@ -37,6 +37,16 @@ Interactive endpoint documentation: <http://127.0.0.1:8000/docs>.
 
 The statistic endpoint reports descriptive summaries, probability and bootstrap sampling distribution, Welch comparisons, ANOVA with assumption checks and fallback, categorical tests with expected counts, correlations and robust regression. The review endpoint reports month activity and an additive seasonal decomposition where at least two complete years are present. Submission month is not product-use season.
 
+## Verification
+
+Run the backend unit tests from the repository root:
+
+```powershell
+python -m unittest discover -s backend/tests -v
+```
+
+The local app serves both the static frontend and the API. The six navigation areas are Home, Dataset Explorer, Ingredient Insights, Rating & Price, Statistical Lab and Research Findings. The five non-home areas are implemented in `frontend/src/pages/research.js`.
+
 ## Sources
 
 - [Global Cosmetics dataset](https://huggingface.co/datasets/EduDevCommons/global-cosmetics) and [Open Beauty Facts](https://world.openbeautyfacts.org/)
