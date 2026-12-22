@@ -17,7 +17,7 @@
 - [x] Integrate both page groups into the local MVP and run automated API/data checks plus the existing backend test suite.
 - [ ] Promote the verified milestone from `dev` to `main` after the feature is merged into the remote integration branch.
 
-**Member 1 verification:** `python -m unittest discover -s backend/tests -v` passes (6 tests). Local smoke checks returned HTTP 200 for health, dataset, preview, quality, ingredient, rating, statistics and findings endpoints. This branch is one commit ahead of the locally known `dev`; remote merge/promotion is still pending.
+**Member 1 verification:** `python -m unittest discover -s backend/tests -v` passes (6 tests). Local smoke checks returned HTTP 200 for health, dataset, preview, quality, ingredient, rating, statistics and findings endpoints. The review endpoint aggregated all 1,094,411 local rows without returning review text or author IDs. The feature branch is two commits ahead of `dev` and has been pushed; opening the PR and merging/promoting the milestone are still pending.
 
 **Done when:** the app runs from documented commands, all three questions are answered from actual supported data, every page is connected, testing passes and the lecturer journey works without misleading values.
 
