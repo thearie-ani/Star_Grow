@@ -53,7 +53,7 @@
   function bind(root, onChange) {
     const notify = () => onChange?.({ category: root?.querySelector('#ingredientScope')?.value || 'all', search: root?.querySelector('#ingredientSearch')?.value || '' });
     root?.querySelector('#ingredientScope')?.addEventListener('change', notify);
-    root?.querySelector('#ingredientSearch')?.addEventListener('input', notify);
+    root?.querySelector('#ingredientSearch')?.addEventListener('change', notify);
   }
 
   async function load() {

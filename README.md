@@ -15,13 +15,13 @@ python backend/run.py
 
 Open <http://127.0.0.1:8000>. If that port is already in use, stop the other server with Ctrl+C in its terminal or run `python backend/run.py --port 8001` and open <http://127.0.0.1:8001>.
 
-The API reads the raw CSVs in their current folders. It never moves or modifies them. Review CSVs are read in chunks on the backend, only when the review analysis is opened; review text and author IDs are not returned by the API.
+The API reads these local source files without modifying them. It accepts the original root paths or the organized `datasets/` paths. Review CSVs stay local and are read in chunks by the backend only when review analysis is opened; review text and author IDs are not returned by the API.
 
 ## Data and analysis units
 
-- `global_cosmetics/cosmetics.csv`: **3,913 rows × 56 columns**, one product record; used for ingredient frequency, ingredient counts, category mix and recorded claims.
-- `sephora/product_info.csv`: **8,494 rows × 27 columns**, one product record or variation; used for product price and catalogue rating.
-- `sephora/reviews_*.csv`: five local review chunks, **1,094,411 review rows**; used for review-rating and recommendation summaries and submission-month trends. Reviews repeat products, so review-level rates are descriptive; category mean ratings also use each product’s average review rating.
+- `datasets/global_cosmetics/cosmetics.csv`: **3,913 rows × 56 columns**, one product record; used for ingredient frequency, ingredient counts, category mix and recorded claims.
+- `datasets/raw/sephora/product_info.csv`: **8,494 rows × 27 columns**, one product record or variation; used for product price and catalogue rating.
+- `datasets/raw/sephora/reviews_*.csv`: five local review chunks, **1,094,411 review rows**; used for review-rating and recommendation summaries and submission-month trends. Reviews repeat products, so review-level rates are descriptive; category mean ratings also use each product’s average review rating.
 
 These are raw dimensions, not a single cleaned sample size. Missing numeric fields are excluded per calculation. Exact duplicate rows and repeated key values are reported; IDs are not automatically dropped because variations can be meaningful. Review chunk row indices restart per file and are not treated as global review IDs.
 
@@ -45,7 +45,11 @@ Run the backend unit tests from the repository root:
 python -m unittest discover -s backend/tests -v
 ```
 
-The local app serves both the static frontend and the API. The six navigation areas are Home, Dataset Explorer, Ingredient Insights, Rating & Price, Statistical Lab and Research Findings. The five non-home areas are implemented in `frontend/src/pages/research.js`.
+The local app serves both the static frontend and the API. The six navigation areas are Home, Dataset Explorer, Ingredient Insights, Rating & Price, Statistical Lab and Research Findings. Each analytics area is implemented in its page-specific folder under `frontend/src/pages/` and loaded by the shared app shell.
+
+## Full analysis notebook
+
+[`notebooks/GLOW_GROW_FULL_ANALYSIS.ipynb`](notebooks/GLOW_GROW_FULL_ANALYSIS.ipynb) documents source inspection, preparation rules, EDA, all eight lecture methods, review time series and dashboard-ready results. Install `matplotlib` and Jupyter in addition to the backend requirements before running all cells.
 
 ## Sources
 

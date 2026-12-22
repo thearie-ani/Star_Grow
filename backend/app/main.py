@@ -17,8 +17,30 @@ from .schemas.responses import DatasetSummary, DatasetPreview, QualityReport
 
 ROOT = Path(__file__).resolve().parents[2]
 FRONTEND = ROOT / "frontend"
-COSMETICS = ROOT / "global_cosmetics" / "cosmetics.csv"
-PRODUCTS = ROOT / "sephora" / "product_info.csv"
+
+
+def source_file(*candidates: Path) -> Path:
+    """Use an existing original or organized raw-data location."""
+    return next((path for path in candidates if path.is_file()), candidates[0])
+
+
+COSMETICS = source_file(
+    ROOT / "global_cosmetics" / "cosmetics.csv",
+    ROOT / "datasets" / "global_cosmetics" / "cosmetics.csv",
+)
+PRODUCTS = source_file(
+    ROOT / "sephora" / "product_info.csv",
+    ROOT / "datasets" / "raw" / "sephora" / "product_info.csv",
+)
+
+
+def review_files() -> list[Path]:
+    """Find local review chunks in either supported data layout."""
+    for folder in (ROOT / "sephora", ROOT / "datasets" / "raw" / "sephora"):
+        paths = sorted(folder.glob("reviews_*.csv")) if folder.is_dir() else []
+        if paths:
+            return paths
+    return []
 
 app = FastAPI(title="Glow & Grow Research API", version="1.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -110,15 +132,15 @@ def overview():
     gc_preview_columns = [x for x in ["product_name", "category_group", "ingredient_count", "ecoscore_grade"] if x in gc]
     preview_gc = gc.loc[gc.product_name.notna(), gc_preview_columns].fillna("—").head(8).to_dict("records") if "product_name" in gc else []
     preview_sp = sp[[x for x in ["product_name", "primary_category", "price_usd", "rating"] if x in sp]].fillna("—").head(8).to_dict("records")
-    reviews = [p.name for p in (ROOT / "sephora").glob("reviews_*.csv")]
+    local_review_files = review_files()
     return {
         "datasets": [
-            {"id":"cosmetics", "name":"Global Cosmetics & Personal Care", "source":"Open Beauty Facts · Global Cosmetics", "source_url":"https://huggingface.co/datasets/EduDevCommons/global-cosmetics", "path":"global_cosmetics/cosmetics.csv", "file_bytes":COSMETICS.stat().st_size if COSMETICS.exists() else 0, "rows":len(gc), "columns":len(gc.columns), "unit":"Product record", "role":"Ingredient patterns, category mix, recorded claims and Eco-Score coverage.", "missing":gc_missing, "preview":preview_gc, "fields":["product_name","category_group","ingredients_text","ingredient_count","is_vegan","ecoscore_score"], "valid_ingredients":gc_valid},
-            {"id":"sephora", "name":"Sephora Product Catalogue", "source":"Sephora Products and Skincare Reviews · product_info.csv", "source_url":"https://www.kaggle.com/datasets/nadyinky/sephora-products-and-skincare-reviews", "path":"sephora/product_info.csv", "file_bytes":PRODUCTS.stat().st_size if PRODUCTS.exists() else 0, "rows":len(sp), "columns":len(sp.columns), "unit":"Product record / variation", "role":"Product price, catalogue rating and category comparisons.", "missing":sp_missing, "preview":preview_sp, "fields":["product_name","brand_name","primary_category","price_usd","rating","ingredients"], "review_files":len(reviews)}
+            {"id":"cosmetics", "name":"Global Cosmetics & Personal Care", "source":"Open Beauty Facts · Global Cosmetics", "source_url":"https://huggingface.co/datasets/EduDevCommons/global-cosmetics", "path":COSMETICS.relative_to(ROOT).as_posix(), "file_bytes":COSMETICS.stat().st_size if COSMETICS.exists() else 0, "rows":len(gc), "columns":len(gc.columns), "unit":"Product record", "role":"Ingredient patterns, category mix, recorded claims and Eco-Score coverage.", "missing":gc_missing, "preview":preview_gc, "fields":["product_name","category_group","ingredients_text","ingredient_count","is_vegan","ecoscore_score"], "valid_ingredients":gc_valid},
+            {"id":"sephora", "name":"Sephora Product Catalogue", "source":"Sephora Products and Skincare Reviews · product_info.csv", "source_url":"https://www.kaggle.com/datasets/nadyinky/sephora-products-and-skincare-reviews", "path":PRODUCTS.relative_to(ROOT).as_posix(), "file_bytes":PRODUCTS.stat().st_size if PRODUCTS.exists() else 0, "rows":len(sp), "columns":len(sp.columns), "unit":"Product record / variation", "role":"Product price, catalogue rating and category comparisons.", "missing":sp_missing, "preview":preview_sp, "fields":["product_name","brand_name","primary_category","price_usd","rating","ingredients"], "review_files":len(local_review_files)}
         ],
         "ingredients":{"valid_products":gc_valid,"top":ingredient_top,"skincare_valid_products":skin_valid,"skincare_top":skincare_top,"categories":group_counts,"ingredient_count_summary":summary(ingredient_counts_numeric),"skincare_ingredient_count_summary":summary(skin_ingredient_counts),"ingredient_count_distribution":count_distribution,"skincare_ingredient_count_distribution":skincare_count_distribution,"method":"Comma-delimited tokens in listed ingredient text, counted once per eligible product record. Text is crowd-sourced and can be incomplete, noisy or truncated; token variants are not synonym-merged."},
         "products":{"rating":rating_summary,"price":price_summary,"correlation":rating_price_r,"correlation_n":rating_price_n,"categories":cat_summary,"rating_distribution":rating_bins,"price_distribution":price_bins,"scatter_sample":scatter},
-        "reviews":{"files_found":len(reviews),"available":bool(reviews),"note":"Review-level analyses are available only when local review chunks are present. Review rows are clustered within products."},
+        "reviews":{"files_found":len(local_review_files),"available":bool(local_review_files),"note":"Review-level analyses are available only when local review chunks are present. Review rows are clustered within products."},
         "limitations":["Global Cosmetics includes multiple personal-care categories; ingredient rankings cover records with non-empty ingredient text across the file, while category filters identify the skin-care subset.","Product catalogue ratings summarize product-level values, not individual customer-review rows.","A missing value means unrecorded, not zero.","Category and price associations do not establish that price or ingredients cause ratings."]
     }
 
@@ -169,9 +191,9 @@ def statistics():
 
 @app.get("/api/reviews")
 def reviews():
-    paths = tuple(sorted(str(path) for path in (ROOT / "sephora").glob("reviews_*.csv")))
+    paths = tuple(str(path) for path in review_files())
     if not paths:
-        return {"available": False, "reason": "No local sephora/reviews_*.csv files were found.", "review_text_sent_to_browser": False}
+        return {"available": False, "reason": "No local review_*.csv files were found under sephora/ or datasets/raw/sephora/.", "review_text_sent_to_browser": False}
     result = summarize_review_files(paths, str(PRODUCTS))
     result["review_text_sent_to_browser"] = False
     return result
@@ -181,7 +203,7 @@ def reviews():
 def findings():
     data = overview()
     stats_result = analyze_products(read_csv(PRODUCTS), read_csv(COSMETICS))
-    reviews_result = {"available": bool(list((ROOT / "sephora").glob("reviews_*.csv"))), "note": "Review-level detail is in /api/reviews; product-catalogue findings remain separately labelled."}
+    reviews_result = {"available": bool(review_files()), "note": "Review-level detail is in /api/reviews; product-catalogue findings remain separately labelled."}
     return {"ingredients": data["ingredients"], "products": data["products"], "statistical_results": stats_result, "reviews": reviews_result, "limitations": data["limitations"]}
 
 

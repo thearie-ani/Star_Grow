@@ -12,7 +12,7 @@ The six user-facing areas are Home, Dataset Explorer, Ingredient Insights, Ratin
 
 ## Build sequence
 
-1. **Agree foundations:** Member 1 confirms dataset paths/columns, UI tokens, route names and backend response shapes. Raw folders stay at repository root: `global_cosmetics/` and `sephora/`.
+1. **Agree foundations:** Member 1 confirms dataset paths/columns, UI tokens, route names and backend response shapes. Local source files live under `datasets/global_cosmetics/` and `datasets/raw/sephora/`; the backend also recognizes the original root paths for existing checkouts.
 2. **Build backend and shared UI:** Member 1 builds the visual system/shared shell/Home page, dataset loading and cleaning, statistics and API. Share stable API shapes before dependent pages connect.
 3. **Build page groups in parallel:** Member 2 builds Dataset Explorer and Ingredient Insights. Member 3 builds Rating & Price, Statistical Lab and Research Findings. Both use Member 1's shared styles/API and work only in their assigned folders.
 4. **Integrate through Git:** each feature branch opens a PR into `dev`. Member 1 reviews and integrates; `main` stays stable.
@@ -37,5 +37,5 @@ Member 1 tests the final app and prepares this journey: Home and research questi
 
 - Frontend: semantic HTML, browser JavaScript modules and CSS. The app is served by FastAPI; it has no Node build step.
 - Backend: Python, FastAPI, Pandas, NumPy, SciPy and Statsmodels.
-- Data: CSV files in the two existing root folders; processed outputs, if needed, go under ignored `datasets/processed/`.
+- Data: source CSVs under `datasets/global_cosmetics/` and `datasets/raw/sephora/`; large review chunks stay local and ignored. Processed outputs go under ignored `datasets/processed/`.
 - Automated checks: Python `unittest` cases in `backend/tests/`.

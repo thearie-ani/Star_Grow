@@ -49,7 +49,7 @@
     if (!Array.isArray(datasets)) return empty('Dataset metadata is unavailable. Check that the local API is running.');
     if (!datasets.length) return empty('The API did not find any configured dataset files.');
     return `${header()}<div class="dataset-grid">${datasets.map(datasetCard).join('')}</div>
-      <div class="data-note"><strong>Missing does not mean zero.</strong> Blank ingredient text means the source did not record a list. Numeric summaries exclude missing or invalid values only for calculations that need them; raw files stay in their original folders.</div>`;
+      <div class="data-note"><strong>Missing does not mean zero.</strong> Blank ingredient text means the source did not record a list. Numeric summaries exclude missing or invalid values only for calculations that need them; analysis never modifies the source CSVs.</div>`;
   }
 
   async function load() {

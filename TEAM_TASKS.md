@@ -10,14 +10,14 @@
 
 - [x] Set the botanical editorial visual system (ivory `#F8F4EC`, sage `#A6AD91`, forest `#35483A`, dusty rose `#D7A9A0`, beige `#E9DDCC`, charcoal `#38352F`; serif headings and clear sans-serif body).
 - [x] Build responsive shared navigation/shell and Home page that explains the project and routes to all five analytics areas.
-- [x] Load existing files from `global_cosmetics/` and `sephora/` without moving or modifying raw files; verify actual dimensions and document cleaning.
+- [x] Load existing files from the organized `datasets/` paths (with root-path fallback) without modifying raw file contents; verify dimensions and document cleaning.
 - [x] Implement backend metadata/preview/quality endpoints and actual supported ingredient, rating, statistical and findings results.
 - [x] Implement lectures 1–8 where data supports them, with suitable assumptions, sample sizes, p-values and effect sizes/intervals; explain unavailable methods honestly.
 - [x] Define API response shapes for Members 2 and 3; process reviews on the backend and keep them out of browser payloads.
-- [ ] Integrate both page groups and complete automated plus manual responsive, navigation and data-result testing. The local MVP is integrated; automated tests and API checks pass, but a visual browser pass remains.
-- [ ] Promote the verified milestone from `dev` to `main` after the feature is merged into the remote integration branch.
+- [ ] Integrate both page groups and complete automated plus manual responsive, navigation and data-result testing. The page modules are now loaded by the shared shell; automated tests and API checks pass, but a visual browser pass remains.
+- [x] Promote the verified milestone from `dev` to `main` after the feature is merged into the remote integration branch. The merged milestone is on `main`.
 
-**Member 1 verification:** `python -m unittest discover -s backend/tests -v` passes (6 tests). Local smoke checks returned HTTP 200 for health, dataset, preview, quality, ingredient, rating, statistics, findings and reviews endpoints. The review endpoint aggregated all 1,094,411 local rows without returning review text or author IDs. The feature branch is pushed. Opening the PR, visual browser QA, and merging/promoting the milestone are still pending; GitHub CLI is not installed in the current environment.
+**Member 1 verification:** `python -m unittest discover -s backend/tests -v` passes all 6 tests. Eleven local API smoke checks returned HTTP 200, and the review endpoint aggregated all 1,094,411 rows across five local chunks without returning review text or author IDs. A route smoke check rendered all six pages; manual visual browser QA remains the final check.
 
 **Done when:** the app runs from documented commands, all three questions are answered from actual supported data, every page is connected, testing passes and the lecturer journey works without misleading values.
 
@@ -29,11 +29,11 @@
 
 **Finish:**
 
-- [ ] Build Dataset Explorer for both root data folders with source, verified dimensions, variable list, small preview and data-quality/missingness information from the API.
-- [ ] Build Ingredient Insights using Global Cosmetics: ingredient frequency, category distribution and ingredient-count summary/distribution where supported.
-- [ ] Use actual API responses and show clear loading, unavailable-data, empty and error states; do not invent rows, counts or results.
-- [ ] Follow Member 1's shared UI tokens/components and keep all page-specific code in the two owned folders.
-- [ ] Write page content in plain language so a lecturer can understand the fields and ingredient findings.
+- [x] Build Dataset Explorer for both source datasets with verified dimensions, variable lists, small previews and API quality/missingness information.
+- [x] Build Ingredient Insights using Global Cosmetics: ingredient frequency, category distribution and ingredient-count summary/distribution where supported.
+- [x] Use actual API responses and show clear loading, unavailable-data, empty and error states; do not invent rows, counts or results.
+- [x] Follow Member 1's shared UI tokens/components and keep all page-specific code in the two owned folders.
+- [x] Write page content in plain language so a lecturer can understand the fields and ingredient findings.
 
 **Done when:** both pages are navigable and responsive, present real supported values, explain data limits and work cleanly when a dataset/API is unavailable.
 
@@ -45,11 +45,11 @@
 
 **Finish:**
 
-- [ ] Build Rating & Price with category filter, rating distribution/category comparisons, price distribution and price-rating relationship using API results.
-- [ ] Build Statistical Lab with clear sections for Lectures 1–8. Explain purpose, variables, method, assumptions, returned results and meaning; show unsupported methods as unavailable with a reason.
-- [ ] Build Research Findings that answers all three questions from returned results and includes limitations; do not claim price or ingredients cause ratings.
-- [ ] Distinguish product-level from review-level results when provided and show sample sizes/uncertainty information.
-- [ ] Follow Member 1's shared UI tokens/components and keep page-specific code in the three owned folders.
+- [x] Build Rating & Price with category filter, rating distribution/category comparisons, price distribution and price-rating relationship using API results.
+- [x] Build Statistical Lab with clear sections for Lectures 1–8. Explain purpose, variables, method, assumptions, returned results and meaning; show unsupported methods as unavailable with a reason.
+- [x] Build Research Findings that answers all three questions from returned results and includes limitations; do not claim price or ingredients cause ratings.
+- [x] Distinguish product-level from review-level results when provided and show sample sizes/uncertainty information.
+- [x] Follow Member 1's shared UI tokens/components and keep page-specific code in the three owned folders.
 
 **Done when:** the three pages explain supported results in plain language, use no fabricated values, show helpful loading/unavailable/error states and navigate as part of the full MVP.
 

@@ -64,14 +64,15 @@
     return `<p>Product-level complete pairs n = ${n(result.n, 0)}. Pearson r = ${n(result.pearson_r)}, p ${p(result.pearson_p)}, 95% Fisher CI ${interval(result.pearson_ci95_fisher)}. Spearman ρ = ${n(result.spearman_rho)}, p ${p(result.spearman_p)}.</p>${model ? `<p>OLS rating on log(1 + USD price), HC3 robust standard errors: slope = ${n(model.slope_per_log_usd)} (95% CI ${interval(model.slope_ci95)}), p ${p(model.p)}, R² = ${n(model.r_squared)}. Breusch–Pagan p = ${p(model.breusch_pagan_p)}.</p>` : '<p>Regression unavailable: the API did not return a fitted model.</p>'}<p>Correlation and regression describe association in this catalogue. They do not establish a causal effect of price.</p>`;
   }
 
-  function lectureEight(reviews) {
+  function lectureEight(reviews, reviewsLoading) {
+    if (reviewsLoading) return `<div class="loading"><span class="spinner"></span>Aggregating local review chunks…</div>`;
     if (!reviews?.available) return unavailable(reviews?.reason || 'Time-series results are unavailable. Review CSV chunks must be present locally.');
     const trend = reviews.monthly_trend || {};
     const decomposition = reviews.seasonal_decomposition || {};
     return `<p>Review-level monthly submissions: ${n(reviews.review_rows_read, 0)} rows, ${n(reviews.date?.valid_n, 0)} valid dates, ${n(trend.months, 0)} observed months. Count trend = ${n(trend.slope_reviews_per_month)} reviews/month (95% CI ${interval(trend.ci95)}), p ${p(trend.p)}.</p><p>${decomposition.available ? `Additive 12-month decomposition was returned for ${n(decomposition.observed_months, 0)} months.` : esc(decomposition.reason || 'Seasonal decomposition unavailable.')}</p><p>These dates are review submission dates, not dates of product use. Review rows repeat products; this time series is descriptive of submission activity.</p>`;
   }
 
-  function render({ overview, analysis, reviews, loading = false, error = null } = {}) {
+  function render({ overview, analysis, reviews, reviewsLoading = false, loading = false, error = null } = {}) {
     if (loading) return `<div class="loading"><span class="spinner"></span>Loading statistical results…</div>`;
     if (error) return unavailable(`Statistical results could not be loaded: ${error}`);
     if (!analysis) return unavailable('Statistical results are unavailable. Check that the local API is running.');
@@ -90,7 +91,7 @@
       card(5, 'Compare several category means', 'test whether average catalogue rating differs across leading categories.', 'Product-level catalogue ratings for the six largest primary categories.', 'Classical one-way ANOVA with Levene and residual Shapiro checks; Welch ANOVA and Kruskal–Wallis sensitivity results are also returned.', lectureFive(analysis), 'Product variations may repeat products, and a statistically detectable difference can still be small.'),
       card(6, 'Categorical association', 'check whether two recorded categorical variables vary together.', 'Rating bands by product category, and recorded vegan flag by Global Cosmetics category.', 'Chi-square independence tests, minimum expected counts and Cramér’s V.', lectureSix(analysis), 'Association does not verify claims or explain why categories differ.'),
       card(7, 'Correlation and regression', 'describe linear and rank associations between listed price and rating.', 'USD price and catalogue rating for complete product pairs.', 'Pearson and Spearman correlations; OLS on log(1 + price) with HC3 robust standard errors and a Breusch–Pagan diagnostic.', lectureSeven(analysis), 'These models are associational and do not show that price causes ratings.'),
-      card(8, 'Review submission time series', 'summarize monthly review activity when local dated review chunks are available.', 'Review submission month and review-level rating/recommendation summaries.', 'Monthly aggregation, linear count trend, and additive 12-month decomposition only when enough consecutive observations exist.', lectureEight(reviews), 'Submission timing is not product-use season; review rows are repeated within products.'),
+      card(8, 'Review submission time series', 'summarize monthly review activity when local dated review chunks are available.', 'Review submission month and review-level rating/recommendation summaries.', 'Monthly aggregation, linear count trend, and additive 12-month decomposition only when enough consecutive observations exist.', lectureEight(reviews, reviewsLoading), 'Submission timing is not product-use season; review rows are repeated within products.'),
     ];
 
     return `${head('LECTURES 1–8', 'Statistical Lab', 'Each section states its question, variables, method, assumptions and returned result. Samples and units are labelled so catalogue records are not confused with customer reviews.')}

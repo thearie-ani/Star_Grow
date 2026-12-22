@@ -1,48 +1,58 @@
 # Project Structure
 
-This is the implemented MVP folder map. The existing dataset folders are part of the project and remain at the repository root; do not move or rename them.
+This is the current project layout. Source CSVs are stored under `datasets/`; the large Sephora review chunks remain local and are ignored by Git.
 
 ```text
 Star_Grow/
-├── frontend/
-│   ├── index.html                       # navigation shell and static entry point
-│   └── src/
-│       ├── app/main.js                  # hash routes, page rendering and interaction state
-│       ├── components/ui.js             # shared UI helpers
-│       ├── charts/svg.js                # shared SVG chart primitives
-│       ├── services/api.js              # browser API client
-│       ├── styles/app.css               # design tokens, layout and responsive styles
-│       ├── types/api.d.ts               # API shape reference
-│       └── pages/
-│           ├── home.js                  # Home page
-│           └── research.js              # Dataset Explorer, Ingredient Insights,
-│                                        # Rating & Price, Statistical Lab and Findings
 ├── backend/
 │   ├── app/
-│   │   ├── main.py                      # FastAPI endpoints and static frontend hosting
-│   │   ├── schemas/responses.py         # dataset and quality response models
+│   │   ├── main.py                  # FastAPI endpoints and source-path discovery
+│   │   ├── schemas/responses.py     # API response models
 │   │   └── services/
-│   │       ├── analysis.py              # product-level statistical methods
-│   │       └── reviews.py               # chunked review aggregation
-│   ├── tests/test_analysis.py           # automated backend checks
+│   │       ├── analysis.py          # Product-level statistical methods
+│   │       └── reviews.py           # Chunked review summaries
+│   ├── tests/test_analysis.py       # Backend unit tests
 │   ├── requirements.txt
-│   └── run.py                           # local server command
-├── global_cosmetics/                    # Open Beauty Facts source data
-│   ├── cosmetics.csv
-│   └── data_dictionary.csv
-├── sephora/                             # Kaggle source data
-│   ├── product_info.csv
-│   └── reviews_*.csv                    # large local-only chunks; Git-ignored
+│   └── run.py
+├── frontend/
+│   ├── index.html                  # Shared navigation and script loading
+│   └── src/
+│       ├── app/main.js             # Routes, shared state and page integration
+│       ├── components/ui.js        # Shared editorial components
+│       ├── charts/svg.js           # Shared chart primitives
+│       ├── services/api.js         # Browser API client
+│       ├── styles/app.css          # Design tokens and responsive styles
+│       ├── types/api.d.ts          # API shape reference
+│       └── pages/
+│           ├── home.js
+│           ├── datasets/datasets.js
+│           ├── ingredients/ingredients.js
+│           ├── ratings/ratings.js
+│           ├── statistics/statistics.js
+│           └── findings/findings.js
 ├── datasets/
-│   └── processed/                       # reproducible generated outputs; Git-ignored
-├── README.md                            # project introduction, run instructions and API summary
-├── PROJECT_FLOW.md                      # build sequence, rules and demo journey
-├── PROJECT_STRUCTURE.md                 # folder map and ownership
-└── TEAM_TASKS.md                        # work checklists and Git workflow
+│   ├── global_cosmetics/
+│   │   ├── cosmetics.csv
+│   │   └── data_dictionary.csv
+│   ├── raw/sephora/
+│   │   ├── product_info.csv
+│   │   └── reviews_*.csv           # Local-only, Git-ignored review chunks
+│   └── processed/                  # Generated outputs, Git-ignored
+├── docs/LECTURER_WALKTHROUGH.md
+├── notebooks/GLOW_GROW_FULL_ANALYSIS.ipynb
+├── README.md
+├── PROJECT_FLOW.md
+├── PROJECT_STRUCTURE.md
+└── TEAM_TASKS.md
 ```
 
-## Ownership boundary
+## Data paths
 
-Member 1 owns shared UI/backend and testing. The current integrated MVP keeps the five non-home views together in `frontend/src/pages/research.js`. Member 2's planned ownership is Dataset Explorer and Ingredient Insights; Member 3's is Rating & Price, Statistical Lab and Findings. If those workstreams are split into separate modules later, preserve the shared layout, API types and backend ownership boundaries in `TEAM_TASKS.md`.
+The backend prefers the organized paths under `datasets/` and falls back to the original root paths for older checkouts. It does not modify source CSVs. Review files are streamed on the backend and never sent as raw rows to the browser.
 
-The provided Sephora review files total about 530 MB and some exceed GitHub's 100 MB file limit. They remain under `sephora/` locally and are excluded from Git. The Global Cosmetics files and Sephora product file remain in their existing root folders. The backend reads these locations; teammates should not duplicate or relocate data.
+## Page and shared-code ownership
+
+- Member 1 owns the shared shell, API client, UI tokens, charts, backend and integration.
+- Member 2 owns `frontend/src/pages/datasets/` and `frontend/src/pages/ingredients/`.
+- Member 3 owns `frontend/src/pages/ratings/`, `statistics/` and `findings/`.
+- The shared app shell loads those page modules and connects their routes; page modules use shared API response shapes and design tokens.

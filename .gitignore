@@ -18,5 +18,6 @@ datasets/processed/*
 !datasets/processed/.gitkeep
 *.log
 
-# Large raw Sephora review chunks (keep local under sephora/)
+# Large raw Sephora review chunks stay local and are streamed by the backend.
 sephora/reviews_*.csv
+datasets/raw/sephora/reviews_*.csv

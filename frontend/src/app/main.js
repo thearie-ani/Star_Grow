@@ -1,29 +1,183 @@
-const API='/api/overview';
-let state={data:null,analysis:null,reviews:null,reviewsLoading:false,page:location.hash.slice(1)||'home',ingredientSearch:'',category:'all',ratingCategory:'all'};
-const $=s=>document.querySelector(s), esc=s=>String(s??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=(n,d=0)=>n===null||n===undefined||n===''||!Number.isFinite(Number(n))?'—':Number(n).toLocaleString('en-US',{maximumFractionDigits:d});
-const money=n=>n===null||n===undefined||n===''||!Number.isFinite(Number(n))?'—':'$'+Number(n).toFixed(2);
-const pText=p=>p===null||p===undefined||p===''||!Number.isFinite(Number(p))?'not available':Number(p)<.001?'< .001':Number(p).toFixed(3);
-const labels={home:'Overview',datasets:'Dataset explorer',ingredients:'Ingredient insights',ratings:'Rating & price',statistics:'Statistical lab',findings:'Research findings'};
-async function init(){try{const [overviewResponse,analysisResponse]=await Promise.all([fetch(API),fetch('/api/statistics')]);if(!overviewResponse.ok)throw Error('API returned '+overviewResponse.status);state.data=await overviewResponse.json();state.analysis=analysisResponse.ok?await analysisResponse.json():null}catch(e){console.error(e);$('#page').innerHTML='<div class="empty">The research API could not be reached. Start it with <code>python backend/run.py</code>, then refresh this page.</div>';return}render();}
-function setPage(p){if(!labels[p])p='home';state.page=p;location.hash=p;render();$('#sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
-function head(k,title,sub,extra=''){return `<div class="page-head"><div class="head-row"><div><div class="eyebrow">${k}</div><h1 class="title">${title}</h1><p class="subtitle">${sub}</p></div>${extra}</div></div>`}
-function stat(label,value,note){return `<div class="stat-card"><div class="stat-label">${label}</div><div class="stat-value">${value}</div><div class="stat-note">${note}</div></div>`}
-function note(s){return `<div class="data-note">${s}</div>`}
-function chartBars(data,{key='name',val='count',pct=false}={}){if(!data?.length)return '<div class="empty">No records available for this view.</div>';let width=610,height=220,left=124,right=36,top=8,bottom=24,row=(height-top-bottom)/data.length,max=Math.max(...data.map(x=>Number(x[val])||0),1);let bars=data.map((x,i)=>{let y=top+i*row+4,w=(width-left-right)*(Number(x[val])||0)/max, label=esc(x[key]);return `<text x="${left-8}" y="${y+row*.52+3}" text-anchor="end" class="chart-label">${label.length>22?label.slice(0,20)+'…':label}</text><rect class="chart-bar ${i%4===3?'alt':''}" x="${left}" y="${y}" width="${Math.max(2,w)}" height="${Math.max(7,row-8)}" rx="2"><title>${label}: ${fmt(x[val],1)}${pct?'%':''}</title></rect><text x="${left+w+6}" y="${y+row*.52+3}" class="chart-value">${fmt(x[val],pct?1:0)}${pct?'%':''}</text>`}).join('');return `<div class="chart-wrap"><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Bar chart">${[0,1,2,3,4].map(i=>`<line class="chart-axis" x1="${left+i*(width-left-right)/4}" x2="${left+i*(width-left-right)/4}" y1="${top}" y2="${height-bottom}"/>`).join('')}${bars}</svg></div>`}
-function scatterChart(points){if(!points?.length)return '<div class="empty">Price and rating pairs are unavailable.</div>';let w=600,h=255,l=42,r=16,t=12,b=32, maxX=2000;let dots=points.map(p=>{let x=l+(w-l-r)*Math.log10(1+Math.min(p.price,maxX))/Math.log10(1+maxX),y=t+(h-t-b)*(5-p.rating)/4;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.3" fill="#64785f" fill-opacity=".48"><title>Price ${money(p.price)} · rating ${fmt(p.rating,2)}</title></circle>`}).join('');return `<div class="chart-wrap chart-large"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Scatter plot of product price and catalogue rating">${[1,2,3,4,5].map(v=>{let y=t+(h-t-b)*(5-v)/4;return `<line x1="${l}" x2="${w-r}" y1="${y}" y2="${y}" class="chart-axis"/><text x="${l-9}" y="${y+3}" text-anchor="end" class="chart-label">${v}</text>`}).join('')}${dots}<line x1="${l}" x2="${w-r}" y1="${h-b}" y2="${h-b}" class="chart-axis"/><text x="${l}" y="${h-8}" class="chart-label">$0</text><text x="${l+(w-l-r)*Math.log10(51)/Math.log10(2001)}" y="${h-8}" text-anchor="middle" class="chart-label">$50</text><text x="${l+(w-l-r)*Math.log10(201)/Math.log10(2001)}" y="${h-8}" text-anchor="middle" class="chart-label">$200</text><text x="${w-r}" y="${h-8}" text-anchor="end" class="chart-label">$2,000</text></svg></div>`}
-function datasetCard(d){let missing=Object.entries(d.missing||{}).map(([k,v])=>`<div><b>${fmt(v)} missing</b>${esc(k.replaceAll('_',' '))}</div>`).join('');return `<article class="dataset-card"><div class="dataset-card-head"><div><h3>${esc(d.name)}</h3><span class="eyebrow">${esc(d.source)}</span></div><div class="count">${fmt(d.rows)}</div></div><p>${esc(d.role)}</p><div class="field-list">${d.fields.map(x=>`<span>${esc(x)}</span>`).join('')}</div><div class="quality-list"><div><b>${fmt(d.columns)}</b>fields / columns</div><div><b>${esc(d.unit)}</b>observation unit</div>${missing}</div><details style="margin-top:15px"><summary style="cursor:pointer;color:var(--green);font-size:10px">View a small table preview</summary>${table(d.preview)}</details></article>`}
-function reviewSummaryMarkup(){let r=state.reviews;if(!r)return '<div class="empty">Review data has not loaded yet.</div>';if(!r.available)return `<div class="empty">${esc(r.reason||'Review analysis unavailable.')}</div>`;let monthly=r.monthly||[], last=monthly.slice(-24).map(x=>({name:x.month.slice(2),count:x.reviews}));return `<p class="panel-sub">Streaming aggregation · ${fmt(r.review_rows_read)} review rows · ${r.files.length} local files · ${fmt(r.date.valid_n)} parseable dates, ${fmt(r.date.invalid_n)} invalid dates.</p><div class="insight"><strong>Review recommendation rate:</strong> ${fmt((r.recommendation.rate_among_recorded||0)*100,1)}% among ${fmt(r.recommendation.yes+r.recommendation.no)} recorded recommendation flags. Rows repeat products; this is descriptive at review level.</div><h3 style="font:500 17px var(--serif);margin:18px 0 0">Monthly review submissions</h3><p class="panel-sub">Last 24 observed months; month of submission, not product-use season.</p>${chartBars(last)}<p>Linear count trend: ${fmt(r.monthly_trend?.slope_reviews_per_month,2)} reviews/month (95% CI ${r.monthly_trend?.ci95?.map(x=>fmt(x,2)).join(' to ')||'—'}, p ${pText(r.monthly_trend?.p)}).</p><h3 style="font:500 17px var(--serif);margin:18px 0 0">Product-level category ratings from reviews</h3><p class="panel-sub">Each product contributes one mean rating; 95% t intervals across products.</p>${table((r.product_level_mean_rating_by_category||[]).map(x=>({Category:x.category,Products:x.n,'Mean product rating':fmt(x.mean,3),'95% CI':x.ci95?.map(v=>fmt(v,3)).join(' to ')||'—'})))}<h3 style="font:500 17px var(--serif);margin:18px 0 0">Recorded recommendation by product category</h3>${table((r.review_level_recommendation_by_category||[]).map(x=>({Category:x.category,Reviews:x.n,Recommended:x.recommended_n,Rate:fmt(x.rate*100,1)+'%'})))}<div class="insight">${r.seasonal_decomposition?.available?`A 12-month additive decomposition is available for ${fmt(r.seasonal_decomposition.observed_months)} consecutive months. Its month pattern describes review submission activity only.`:esc(r.seasonal_decomposition?.reason||'Seasonal decomposition is unavailable.')}</div><p class="panel-sub">Source-row ID duplicates counted: ${fmt(r.duplicate_source_row_ids)}. No rows were dropped. Review text and author identifiers never leave the backend.</p>`}
-function table(rows){if(!rows?.length)return '<div class="empty">No preview rows.</div>';let cols=Object.keys(rows[0]);return `<div class="table-wrap"><table class="data-table"><thead><tr>${cols.map(c=>`<th>${esc(c.replaceAll('_',' '))}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${cols.map(c=>`<td>${esc(row[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
-function imageFor(name,i){let ids=['photo-1501004318641-b39e6451bec6','photo-1490750967868-88aa4486c946','photo-1470252649378-9c29740c9fa8','photo-1448375240586-882707db888b','photo-1497250681960-ef046c08a56e','photo-1508610048659-a06b669e3321','photo-1518495973542-4542c06a5843','photo-1487530811176-3780de880c2d','photo-1500076656116-558758c991c1','photo-1518531933037-91b2f5f229cc','photo-1501004318641-b39e6451bec6','photo-1477511801984-4ad318ed9846'];return `https://images.unsplash.com/${ids[i%ids.length]}?auto=format&fit=crop&w=720&q=78`}
-function ingredientCards(){let source=state.category==='Skin care'?state.data.ingredients.skincare_top:state.data.ingredients.top;let items=source.filter(x=>x.name.toLowerCase().includes(state.ingredientSearch.toLowerCase()));return items.map((x,i)=>`<article class="ingredient-card"><div class="ingredient-photo" style="background-image:url('${imageFor(x.name,i)}')"><span class="ingredient-rank">FIELD NOTE · ${String(i+1).padStart(2,'0')}</span></div><div class="ingredient-info"><h3>${esc(x.name)}</h3><p>Listed in product ingredient text. Ingredient lists are not measures of concentration or efficacy.</p><div class="frequency"><span>${fmt(x.count)} records</span><span class="frequency-bar"></span><span>${fmt(x.pct,1)}%</span></div></div></article>`).join('')||'<div class="empty">No ingredient names match that search.</div>'}
-function home(){let d=state.data,top=d.ingredients.top[0],corr=d.products.correlation;return `${`<section class="hero"><div class="hero-copy"><span class="hero-kicker">A STATISTICAL FIELD GUIDE · 2026</span><h1>Beauty, through<br/>a <em>data lens.</em></h1><p>A research journal exploring the ingredients, categories, prices and ratings found in two public cosmetics datasets.</p><button class="btn" data-go="datasets">Explore the research <span>↗</span></button></div><div class="hero-art"><img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1200&q=85" alt="Softly lit botanical flowers in warm natural tones"/><span class="image-caption">Notes from the botanical world</span></div></section>`}<div class="stat-grid">${stat('Product records',fmt(d.datasets[0].rows),'Global Cosmetics · all categories')}${stat('Sephora products',fmt(d.datasets[1].rows),'Catalogue-level observations')}${stat('With ingredient text',fmt(d.ingredients.valid_products),'Global Cosmetics · non-empty records')}${stat('Price ↔ rating',corr===null?'Not available':corr.toFixed(2),'Pearson r · product-level pairs')}</div><div class="section-grid"><section class="panel"><h2 class="panel-title">A first look at ingredients</h2><p class="panel-sub">Most frequently listed tokens in available Global Cosmetics ingredient text.</p>${chartBars(d.ingredients.top.slice(0,7))}<button class="btn btn-outline" data-go="ingredients">Open ingredient notes ↗</button></section><section class="panel"><h2 class="panel-title">Three questions guide us</h2><p class="panel-sub">A focused study of the patterns held in the records.</p><div class="insight"><strong>01 · Ingredients</strong><br/>Which ingredient tokens appear most often in listed product text?</div><div class="insight"><strong>02 · Categories</strong><br/>How do catalogue ratings vary across product categories?</div><div class="insight"><strong>03 · Price</strong><br/>Is product price associated with catalogue rating?</div></section></div><div class="eyebrow" style="margin:28px 0 12px">THE RESEARCH PATH</div><div class="research-grid">${[['01','Describe the data','Inspect source, fields, missingness and the unit represented by each row.','datasets'],['02','Explore patterns','Review ingredient frequency, category mix, price and rating distributions.','ingredients'],['03','Interpret carefully','Read the methods, results and study limitations together.','statistics']].map(a=>`<article class="research-card"><div class="research-num">${a[0]}</div><h3>${a[1]}</h3><p>${a[2]}</p><button class="btn btn-outline" style="margin-top:14px" data-go="${a[3]}">Explore ↗</button></article>`).join('')}</div>${note('<strong>Scope note.</strong> Global Cosmetics contains several personal-care categories, not only skincare. Sephora catalogue ratings are product-level summaries. No result here describes Cambodian consumers or establishes that an ingredient or price causes an outcome.')}`}
-function datasets(){let d=state.data;return `${head('THE SOURCES','A closer look at the data.','Two public product sources, kept separate because their identifiers and collection methods do not support a reliable direct merge.') }<div class="dataset-grid">${d.datasets.map(datasetCard).join('')}</div><div class="section-grid"><section class="panel"><h2 class="panel-title">Product groups recorded</h2><p class="panel-sub">Global Cosmetics category_group counts · raw product records.</p>${chartBars(d.ingredients.categories,{key:'category',val:'count'})}</section><section class="panel"><h2 class="panel-title">Data quality, in context</h2><p class="panel-sub">Missingness is reported per field; available denominators differ.</p><div class="insight"><strong>Blank ingredient text is unknown.</strong><br/>It is not evidence that a product contains no ingredients.</div><div class="insight"><strong>Catalogue ratings are not review rows.</strong><br/>They summarize product records and should not be treated as independent customer responses.</div><div class="insight"><strong>Counts were read from local files.</strong><br/>${fmt(d.datasets[0].rows)} rows × ${d.datasets[0].columns} columns and ${fmt(d.datasets[1].rows)} rows × ${d.datasets[1].columns} columns.</div></section></div>${note('<strong>Cleaning shown in this journal:</strong> numeric values are coerced to numeric for calculations; missing observations are excluded only from the specific summary that requires them. Raw CSV files remain unchanged. Ingredient text is tokenized conservatively on commas and semicolons without merging synonyms.')}`}
-function ingredients(){let d=state.data, active=state.category==='Skin care'?d.ingredients.skincare_top:d.ingredients.top, denom=state.category==='Skin care'?d.ingredients.skincare_valid_products:d.ingredients.valid_products, top=active.slice(0,12);return `${head('INGREDIENT INSIGHTS','What shows up in the list?','A frequency view of ingredient text recorded in Global Cosmetics. Each token is counted at most once per product record.',`<div class="filters"><input id="ingredientSearch" class="search" placeholder="Find an ingredient…" value="${esc(state.ingredientSearch)}" aria-label="Find an ingredient"/><select class="select" id="ingredientCategory"><option value="all">All recorded product groups</option><option value="Skin care" ${state.category==='Skin care'?'selected':''}>Skin care only</option></select></div>`)}<div class="stat-grid">${stat('Records with text',fmt(denom),'Non-empty ingredient fields')}${stat('Tokens ranked',fmt(active.length),'After conservative parsing')}${stat('Top listed token',top[0]?esc(top[0].name):'—','Frequency is not concentration')}${stat('Category coverage',fmt(d.ingredients.categories.length),'Recorded product groups')}</div><div class="section-grid"><section class="panel"><h2 class="panel-title">Most frequently listed</h2><p class="panel-sub">Unique product records per token · top 12 · ${state.category==='Skin care'?'skin-care product group':'all product groups'}.</p>${chartBars(top)}</section><section class="panel"><h2 class="panel-title">How to read this chart</h2><p class="panel-sub">Frequency means the text contains a token. It does not tell us how much was used or how a product performs.</p><div class="insight"><strong>Text quality varies.</strong><br/>Some records contain packaging text, misspellings or truncated lists. A token-frequency chart is a descriptive starting point, not a verified ingredient registry.</div><div class="insight"><strong>Names remain unmerged.</strong><br/>Spelling variants and synonyms may appear as separate entries. This avoids silently combining terms without a documented mapping.</div><div class="insight"><strong>Scope includes personal care.</strong><br/>The full file includes fragrance, hair, hygiene and other product groups alongside skin care. Select “Skin care only” to focus on the recorded skin-care subset.</div></section></div><div class="eyebrow" style="margin:28px 0 12px">BOTANICAL & FORMULATION FIELD NOTES</div><div class="ingredient-grid" id="ingredientCards">${ingredientCards()}</div>${note(`<strong>Image note.</strong> Ingredient cards use editorial botanical photographs as visual context; these are illustrative images and are not verified photographs of the named chemical ingredient. The dataset does not contain ingredient-specific images. ${esc(d.ingredients.method)}`)}`}
-function ratings(){let d=state.data.products,r=d.rating,p=d.price,c=d.correlation,cats=state.ratingCategory==='all'?d.categories:d.categories.filter(x=>x.category===state.ratingCategory);return `${head('RATING & PRICE','Products, price & perception.','Explore Sephora catalogue-level ratings, listed prices and a separate review-level time series.',`<label class="filters"><span class="eyebrow">CATEGORY</span><select class="select" id="ratingCategory"><option value="all">All leading categories</option>${d.categories.map(x=>`<option ${state.ratingCategory===x.category?'selected':''}>${esc(x.category)}</option>`).join('')}</select></label>`)}<div class="stat-grid">${stat('Average rating',fmt(r.mean,2),`${fmt(r.n)} products with ratings`)}${stat('Median rating',fmt(r.median,2),'Product catalogue values')}${stat('Median listed price',money(p.median),`${fmt(p.n)} products with prices`)}${stat('Pearson correlation',fmt(c,3),`${fmt(d.correlation_n)} complete price-rating pairs`)}</div><div class="section-grid"><section class="panel"><h2 class="panel-title">Rating distribution</h2><p class="panel-sub">Catalogue values grouped into whole-star intervals.</p>${chartBars(d.rating_distribution)}</section><section class="panel"><h2 class="panel-title">Price distribution</h2><p class="panel-sub">Product counts in listed USD price bands.</p>${chartBars(d.price_distribution)}</section></div><div class="section-grid"><section class="panel"><h2 class="panel-title">Average catalogue rating by category</h2><p class="panel-sub">${state.ratingCategory==='all'?'Eight categories with the most':'Selected category'} non-missing product ratings.</p>${chartBars(cats.map(x=>({name:x.category,count:x.mean})))}</section><section class="panel"><h2 class="panel-title">What the price association says</h2><p class="panel-sub">Pearson's r = ${fmt(c,3)} (95% Fisher CI ${state.analysis?.price_rating?.pearson_ci95_fisher?.map(x=>fmt(x,3)).join(' to ')||'—'}), p ${pText(state.analysis?.price_rating?.pearson_p)}.</p><div class="insight"><strong>Interpret as association only.</strong><br/>A relationship between listed price and catalogue rating cannot show that higher prices cause better ratings. Brand, category, product type and selection effects may matter.</div></section></div><section class="panel"><h2 class="panel-title">Price against catalogue rating</h2><p class="panel-sub">180 evenly spaced complete records from file order · horizontal position uses a log price scale.</p>${scatterChart(d.scatter_sample)}</section><section class="panel" style="margin-top:14px"><h2 class="panel-title">Category summary</h2><p class="panel-sub">Product-level rows with a category and a recorded rating.</p>${table(cats.map(x=>({Category:x.category,Products:x.n,'Mean rating':fmt(x.mean,2),'Median rating':fmt(x.median,2)})))}</section><section class="panel" style="margin-top:14px"><h2 class="panel-title">Customer review patterns</h2><div id="reviewRatingContent">${state.reviews?reviewSummaryMarkup():state.reviewsLoading?'<div class="loading"><span class="spinner"></span>Aggregating local review chunks…</div>':'<div class="empty">Review rows are processed on demand by the backend and never sent to the browser.</div>'}</div></section>${note('Catalogue summary rating and individual review ratings are distinct analysis units. Repeated reviews for a product are not independent product records.')}`}
-function statistics(){let d=state.data,a=state.analysis,welch=a?.hypothesis_test?.result,anova=a?.anova?.rating_by_category,chi=a?.categorical?.rating_band_by_category,claim=a?.categorical?.recorded_vegan_flag_by_category,pr=a?.price_rating,clt=a?.clt;const resultPanel=(title,body)=>`<section class="panel"><h2 class="panel-title">${title}</h2>${body}</section>`;return `${head('STATISTICAL LAB','Eight lectures, one dataset.','Each result reports its analysis unit, sample size and assumptions. P-values are shown with effect sizes or intervals where the method provides them.') }<div class="section-grid">${resultPanel('Lecture 1 · Descriptive statistics',`<p class="panel-sub">Product-level catalogue values; missing numeric fields excluded.</p>${table([{Variable:'Rating',N:d.products.rating.n,Mean:fmt(d.products.rating.mean,3),Median:fmt(d.products.rating.median,3),SD:fmt(d.products.rating.sd,3),Q1:fmt(d.products.rating.q1,3),Q3:fmt(d.products.rating.q3,3),Min:fmt(d.products.rating.min,2),Max:fmt(d.products.rating.max,2)},{Variable:'Price (USD)',N:d.products.price.n,Mean:money(d.products.price.mean),Median:money(d.products.price.median),SD:money(d.products.price.sd),Q1:money(d.products.price.q1),Q3:money(d.products.price.q3),Min:money(d.products.price.min),Max:money(d.products.price.max)}])}`)}${resultPanel('Lecture 2 · Exploratory analysis',`<p class="panel-sub">Observed ingredient frequency, rating and price distributions are shown in their relevant journal sections. Price has a long right tail (maximum ${money(d.products.price.max)}), so its median is more representative than its mean.</p><button class="btn btn-outline" data-go="ingredients">Ingredient patterns ↗</button> <button class="btn btn-outline" data-go="ratings">Rating & price charts ↗</button>`)}</div><div class="section-grid">${resultPanel('Lecture 3 · Probability & sampling distribution',`<p class="panel-sub">Empirical probability for a product catalogue rating of at least 4.</p><div class="stat-value">${fmt(100*a?.probability?.rating?.p_rating_at_least_4,1)}%</div><p class="panel-sub">${fmt(a?.probability?.rating?.p_rating_at_least_4_count)} of ${fmt(a?.probability?.rating?.n)} recorded product ratings.</p><div class="insight"><strong>Bootstrap demonstration:</strong> resample ${fmt(clt?.sample_size)} product ratings with replacement for ${fmt(clt?.replicates)} replicates. Bootstrap SD ${fmt(clt?.bootstrap_sd,3)}; theoretical SE ${fmt(clt?.theoretical_se,3)}; percentile interval ${clt?.ci95?clt.ci95.map(x=>fmt(x,3)).join(' to '):'unavailable'}. This illustrates the sampling distribution from this catalogue, not a population estimate.</div>`)}${resultPanel('Lecture 4 · Two-category hypothesis test',welch?.available?`<p class="panel-sub">Welch two-sample t-test · ${esc(a.hypothesis_test.question)}.</p><div class="insight"><strong>H₀:</strong> category mean ratings are equal. <strong>H₁:</strong> means differ.</div><p>Means ${fmt(welch.mean_a,3)} and ${fmt(welch.mean_b,3)}; difference ${fmt(welch.difference_a_minus_b,3)} (95% CI ${welch.ci95.map(x=>fmt(x,3)).join(' to ')}).</p><p>t(${fmt(welch.df,1)}) = ${fmt(welch.t,3)}, p ${pText(welch.p)}, Cohen's d = ${fmt(welch.cohen_d,3)}. n = ${fmt(welch.n_a)} and ${fmt(welch.n_b)} products.</p><p class="panel-sub">Unequal variances allowed. Product variations may still be dependent.</p>`:`<div class="empty">${esc(welch?.reason||'Statistical result unavailable.')}</div>`)}</div><div class="section-grid">${resultPanel('Lecture 5 · One-way ANOVA',anova?.available?`<p class="panel-sub">Catalogue rating by the six largest primary categories · product level.</p><p>F(${anova.df_between}, ${fmt(anova.df_within)}) = ${fmt(anova.f,3)}, p ${pText(anova.p)}, η² = ${fmt(anova.eta_squared,3)}; n = ${fmt(anova.n)} across ${anova.k} categories.</p><p>Levene median test p ${pText(anova.levene_p)}; residual Shapiro-Wilk p ${pText(anova.residual_shapiro_p)} (systematic sample n=${fmt(anova.residual_shapiro_n)}). ${anova.levene_p<.05?'Unequal variance flagged; interpret the classical ANOVA cautiously.':'No strong variance heterogeneity detected by Levene’s test.'}</p><p>Kruskal-Wallis sensitivity check H = ${fmt(anova.kruskal_h,3)}, p ${pText(anova.kruskal_p)}.</p><details><summary>Show Tukey HSD pairs</summary>${table(anova.tukey.filter(x=>x.reject).map(x=>({A:x.group_a,B:x.group_b,'Mean difference':fmt(x.mean_difference,3),'95% CI':x.ci95.map(v=>fmt(v,3)).join(' to '),'Adjusted p':pText(x.p_adjusted)})))||'<p>No pairwise differences passed Tukey adjustment.</p>'}</details>`:'<div class="empty">ANOVA result unavailable.</div>')}${resultPanel('Lecture 6 · Categorical data',chi?.available?`<p class="panel-sub">Category × rating band (1–3, 4, 5 stars), six largest categories.</p><p>χ²(${chi.df}, n=${fmt(chi.n)}) = ${fmt(chi.chi2,2)}, p ${pText(chi.p)}, Cramér’s V = ${fmt(chi.cramers_v,3)}. Minimum expected count ${fmt(chi.minimum_expected,2)}; ${chi.expected_all_at_least_5?'all expected cells ≥ 5.':'some expected cells < 5; inferential result is flagged.'}</p><details><summary>Show observed table</summary>${table(chi.table)}</details><div class="insight"><strong>Recorded vegan flag by category:</strong> ${claim?.available?`χ²(${claim.df}, n=${fmt(claim.n)}) = ${fmt(claim.chi2,2)}, p ${pText(claim.p)}, V = ${fmt(claim.cramers_v,3)}; minimum expected ${fmt(claim.minimum_expected,2)}. This tests recorded metadata flags, not claim truth.`:esc(claim?.reason)}</div>`:'<div class="empty">Chi-square result unavailable.</div>')}</div><div class="section-grid">${resultPanel('Lecture 7 · Correlation & regression',`<p class="panel-sub">Complete product price-rating pairs · n=${fmt(pr?.n)}. Both measures are catalogue-level.</p><p>Pearson r = ${fmt(pr?.pearson_r,3)} (95% Fisher CI ${pr?.pearson_ci95_fisher?.map(x=>fmt(x,3)).join(' to ')||'—'}), p ${pText(pr?.pearson_p)}. Spearman ρ = ${fmt(pr?.spearman_rho,3)}, p ${pText(pr?.spearman_p)}.</p><p>OLS rating on log(1 + price): slope ${fmt(pr?.regression?.slope_per_log_usd,3)} (95% CI ${pr?.regression?.slope_ci95?.map(x=>fmt(x,3)).join(' to ')||'—'}), R² = ${fmt(pr?.regression?.r_squared,3)}, p ${pText(pr?.regression?.p)}.</p><p class="panel-sub">The linear slope describes this catalogue; it is not a causal price effect. Extreme prices and category/brand confounding remain relevant.</p>`)}${resultPanel('Lecture 8 · Review time series',`<div id="reviewStatsContent">${state.reviews?reviewSummaryMarkup():state.reviewsLoading?'<div class="loading"><span class="spinner"></span>Aggregating local review chunks…</div>':'<div class="empty">Review aggregates load on this page. No review text or author identifiers are sent to the browser.</div>'}</div>`)}</div>${note('<strong>Inference notes.</strong> The tests use product records, not individual reviews. Review rows repeat product IDs. Results are conditional on these curated catalogues; statistical significance does not establish a meaningful customer effect or causation. See the project report for scope and data-source limitations.')}`}
-function findings(){let d=state.data,p=d.products,top=d.ingredients.top[0],corr=state.analysis?.price_rating,anova=state.analysis?.anova?.rating_by_category;let assumptionNote=anova?.available?`The six-largest-category ANOVA gives F(${anova.df_between}, ${fmt(anova.df_within)}) = ${fmt(anova.f,3)}, p ${pText(anova.p)}, η² = ${fmt(anova.eta_squared,3)}. Levene p = ${pText(anova.levene_p)}; Kruskal-Wallis sensitivity p = ${pText(anova.kruskal_p)}.`:'A category comparison test was unavailable.';return `${head('RESEARCH FINDINGS','What the records can tell us.','An evidence-led summary of the three questions, with effect sizes and study limits beside each result.') }<section class="panel"><article class="finding"><div class="finding-num">01</div><div><h3>Ingredient frequency is descriptive.</h3><p>${top?`The most frequently parsed token in non-empty Global Cosmetics ingredient text is <strong>${esc(top.name)}</strong> (${fmt(top.count)} product records, about ${fmt(top.pct,1)}% of records with non-empty text).`:'Ingredient tokens could not be ranked from the available file.'} The source contains several personal-care categories and text can be incomplete or noisy, so this is not a skincare efficacy ranking.</p></div></article><article class="finding"><div class="finding-num">02</div><div><h3>Category ratings show a small/large observed difference, with assumptions checked.</h3><p>${assumptionNote} A small p-value would not itself establish practical importance. The result compares catalogue product records and repeated product variations may limit independence.</p></div></article><article class="finding"><div class="finding-num">03</div><div><h3>Price-rating association is ${corr?.pearson_r===null||corr?.pearson_r===undefined?'not available':Math.abs(corr.pearson_r)<.1?'very weak':Math.abs(corr.pearson_r)<.3?'weak':'moderate'} in the observed product pairs.</h3><p>${corr?`Pearson r = ${fmt(corr.pearson_r,3)} (95% Fisher CI ${corr.pearson_ci95_fisher.map(x=>fmt(x,3)).join(' to ')}, p ${pText(corr.pearson_p)}); Spearman ρ = ${fmt(corr.spearman_rho,3)} (p ${pText(corr.spearman_p)}), n = ${fmt(corr.n)}.`:'A usable correlation was not available.'} This is an association, not evidence that price changes a product rating. The catalogue is not a representative consumer sample.</p></div></article></section><div class="section-grid"><section class="panel"><h2 class="panel-title">Limitations to carry forward</h2><div class="insight"><strong>Coverage.</strong> Global Cosmetics is crowd-sourced; Sephora products are one retailer’s catalogue.</div><div class="insight"><strong>Measurement.</strong> Ingredient lists may be missing, truncated or inconsistent; ingredient presence is not concentration.</div><div class="insight"><strong>Inference.</strong> Product variations and reviews can be clustered; catalogue significance may not imply a meaningful customer effect.</div><div class="insight"><strong>Geography & season.</strong> Neither dataset establishes Cambodian consumer behavior or actual product-use season.</div></section><section class="panel"><h2 class="panel-title">Next research steps</h2><p class="panel-sub">The review aggregates preserve the product cluster. Future extensions can include richer mixed-effect models and a documented ingredient synonym dictionary.</p><div class="insight"><strong>Time-series boundary.</strong><br/>Monthly review submission patterns describe posting activity. They do not measure product-use season.</div></section></div>${note('This report is generated from local CSV data. Findings describe these datasets and do not support causal or Cambodia-specific claims.')}`}
-function loadReviews(){if(state.reviews||state.reviewsLoading)return;state.reviewsLoading=true;for(const id of ['reviewStatsContent','reviewRatingContent']){let target=$('#'+id);if(target)target.innerHTML='<div class="loading"><span class="spinner"></span>Aggregating local review chunks…</div>'}fetch('/api/reviews').then(r=>{if(!r.ok)throw Error('Review API returned '+r.status);return r.json()}).then(data=>{state.reviews=data}).catch(error=>{state.reviews={available:false,reason:error.message}}).finally(()=>{state.reviewsLoading=false;if(['ratings','statistics','findings'].includes(state.page))render()})}
-function render(){if(!state.data)return;let page=$('#page');$('#crumbPage').textContent=labels[state.page];document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.page===state.page));page.innerHTML=({home,datasets,ingredients,ratings,statistics,findings}[state.page]||home)();page.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',()=>setPage(el.dataset.go)));let search=$('#ingredientSearch');if(search)search.addEventListener('input',e=>{state.ingredientSearch=e.target.value;$('#ingredientCards').innerHTML=ingredientCards()});let category=$('#ingredientCategory');if(category)category.addEventListener('change',e=>{state.category=e.target.value;render()});let ratingCategory=$('#ratingCategory');if(ratingCategory)ratingCategory.addEventListener('change',e=>{state.ratingCategory=e.target.value;render()});if(['ratings','statistics','findings'].includes(state.page))loadReviews();}
-head=GlowGrowUI.head;stat=GlowGrowUI.stat;note=GlowGrowUI.note;table=GlowGrowUI.table;chartBars=GlowGrowCharts.bars;scatterChart=GlowGrowCharts.scatter;home=homeComplete;statistics=statisticsComplete;findings=findingsComplete;datasets=datasetsComplete;ingredients=ingredientsComplete;reviewSummaryMarkup=reviewSummaryComplete;init=initComplete;
-$('#nav').addEventListener('click',e=>{let a=e.target.closest('[data-page]');if(a){e.preventDefault();setPage(a.dataset.page)}});$('#menuToggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));window.addEventListener('hashchange',()=>{state.page=location.hash.slice(1)||'home';render()});init();
+const labels = {
+  home: 'Overview',
+  datasets: 'Dataset explorer',
+  ingredients: 'Ingredient insights',
+  ratings: 'Rating & price',
+  statistics: 'Statistical lab',
+  findings: 'Research findings',
+};
+
+let state = {
+  data: null,
+  analysis: null,
+  reviews: null,
+  reviewsLoading: false,
+  datasets: null,
+  datasetsLoading: false,
+  datasetsLoaded: false,
+  datasetsError: null,
+  analysisError: null,
+  page: location.hash.slice(1) || 'home',
+  ingredientSearch: '',
+  category: 'all',
+  ratingCategory: 'all',
+};
+
+const $ = selector => document.querySelector(selector);
+const esc = value => String(value ?? '—').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+const fmt = (value, digits = 0) => value == null || value === '' || !Number.isFinite(Number(value))
+  ? '—'
+  : Number(value).toLocaleString('en-US', { maximumFractionDigits: digits });
+const money = value => value == null || !Number.isFinite(Number(value)) ? '—' : `$${Number(value).toFixed(2)}`;
+const pText = value => value == null || !Number.isFinite(Number(value)) ? 'not available' : Number(value) < .001 ? '< .001' : Number(value).toFixed(3);
+const stat = (label, value, caption) => GlowGrowUI.stat(label, value, caption);
+const note = content => GlowGrowUI.note(content);
+const chartBars = (data, options) => GlowGrowCharts.bars(data, options);
+
+async function init() {
+  try {
+    const [overview, analysis] = await Promise.all([
+      GlowGrowApi.overview(),
+      GlowGrowApi.statistics(),
+    ]);
+    state.data = overview;
+    state.analysis = analysis;
+  } catch (error) {
+    state.analysisError = error.message;
+    console.error(error);
+  }
+  render();
+}
+
+function setPage(pageName) {
+  state.page = labels[pageName] ? pageName : 'home';
+  location.hash = state.page;
+  render();
+  $('#sidebar').classList.remove('open');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function datasetPage() {
+  if (state.datasetsError) return GlowGrowDatasetsPage.render({ error: state.datasetsError });
+  return GlowGrowDatasetsPage.render({ datasets: state.datasets, loading: state.datasetsLoading });
+}
+
+function ingredientPage() {
+  return GlowGrowIngredientsPage.render({
+    data: state.data?.ingredients,
+    category: state.category === 'Skin care' ? 'skincare' : 'all',
+    search: state.ingredientSearch,
+    error: state.analysisError,
+  });
+}
+
+function render() {
+  const page = $('#page');
+  if (!page) return;
+  if (!state.data) {
+    page.innerHTML = state.analysisError
+      ? `<div class="empty">The local API could not load project data. Start it with <code>python backend/run.py</code>, then refresh. ${esc(state.analysisError)}</div>`
+      : '<div class="loading"><span class="spinner"></span>Loading project data…</div>';
+    return;
+  }
+
+  if (state.page === 'datasets' && !state.datasetsLoaded && !state.datasetsLoading) {
+    state.datasetsLoading = true;
+    loadDatasets();
+  }
+
+  $('#crumbPage').textContent = labels[state.page];
+  document.querySelectorAll('#nav a').forEach(anchor => {
+    anchor.classList.toggle('active', anchor.dataset.page === state.page);
+  });
+
+  const views = {
+    home: homeComplete,
+    datasets: datasetPage,
+    ingredients: ingredientPage,
+    ratings: () => GlowGrowRatingsPage.render({
+      overview: state.data,
+      analysis: state.analysis,
+      selectedCategory: state.ratingCategory,
+      error: state.analysisError,
+    }),
+    statistics: () => GlowGrowStatisticsPage.render({
+      overview: state.data,
+      analysis: state.analysis,
+      reviews: state.reviews,
+      reviewsLoading: state.reviewsLoading,
+      error: state.analysisError,
+    }),
+    findings: () => GlowGrowFindingsPage.render({
+      overview: state.data,
+      analysis: state.analysis,
+      reviews: state.reviews,
+      reviewsLoading: state.reviewsLoading,
+      error: state.analysisError,
+    }),
+  };
+  page.innerHTML = (views[state.page] || views.home)();
+
+  page.querySelectorAll('[data-go]').forEach(element => {
+    element.addEventListener('click', () => setPage(element.dataset.go));
+  });
+
+  if (state.page === 'ratings') {
+    GlowGrowRatingsPage.bind(page, category => {
+      state.ratingCategory = category;
+      render();
+    });
+  }
+  if (state.page === 'ingredients') {
+    GlowGrowIngredientsPage.bind(page, values => {
+      state.category = values.category === 'skincare' ? 'Skin care' : 'all';
+      state.ingredientSearch = values.search;
+      render();
+    });
+  }
+
+  if (state.page === 'datasets' && state.datasetsLoading) {
+    page.innerHTML = GlowGrowDatasetsPage.render({ loading: true });
+  }
+  if (['statistics', 'findings'].includes(state.page)) loadReviews();
+}
+
+async function loadDatasets() {
+  try {
+    state.datasets = await GlowGrowDatasetsPage.load();
+  } catch (error) {
+    state.datasetsError = error.message;
+  } finally {
+    state.datasetsLoading = false;
+    state.datasetsLoaded = true;
+    if (state.page === 'datasets') render();
+  }
+}
+
+function loadReviews() {
+  if (state.reviews || state.reviewsLoading) return;
+  state.reviewsLoading = true;
+  if (state.page === 'statistics' || state.page === 'findings') render();
+  GlowGrowApi.reviews()
+    .then(result => { state.reviews = result; })
+    .catch(error => { state.reviews = { available: false, reason: error.message }; })
+    .finally(() => {
+      state.reviewsLoading = false;
+      if (state.page === 'statistics' || state.page === 'findings') render();
+    });
+}
+
+$('#nav').addEventListener('click', event => {
+  const anchor = event.target.closest('[data-page]');
+  if (!anchor) return;
+  event.preventDefault();
+  setPage(anchor.dataset.page);
+});
+$('#menuToggle').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
+window.addEventListener('hashchange', () => {
+  state.page = location.hash.slice(1) || 'home';
+  if (!labels[state.page]) state.page = 'home';
+  render();
+});
+
+init();

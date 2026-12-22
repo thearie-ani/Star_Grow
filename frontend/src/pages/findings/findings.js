@@ -13,7 +13,7 @@
     return `<article class="finding"><div class="finding-num">${number}</div><div><h2>${question}</h2><p>${answer}</p>${support ? `<div class="panel-sub">${support}</div>` : ''}</div></article>`;
   }
 
-  function render({ overview, analysis, reviews, loading = false, error = null } = {}) {
+  function render({ overview, analysis, reviews, reviewsLoading = false, loading = false, error = null } = {}) {
     if (loading) return `<div class="loading"><span class="spinner"></span>Preparing findings…</div>`;
     if (error) return empty(`Research findings could not be loaded: ${error}`);
     if (!overview || !analysis) return empty('Findings are unavailable because the overview or statistical API result did not load.');
@@ -32,7 +32,9 @@
       ? `Among ${n(price.n, 0)} complete product price-rating pairs, Pearson r = ${n(price.pearson_r)} (95% Fisher CI ${interval(price.pearson_ci95_fisher)}; p ${p(price.pearson_p)}) and Spearman ρ = ${n(price.spearman_rho)} (p ${p(price.spearman_p)}). The linear association is ${Math.abs(Number(price.pearson_r) || 0) < .2 ? 'very weak' : 'non-zero in this sample'}; this does not show that higher price causes a higher rating.`
       : 'Price and rating association is unavailable because the API returned no complete pairs.';
 
-    const reviewNote = reviews?.available
+    const reviewNote = reviewsLoading
+      ? 'Aggregating the local review chunks on the backend. Review text and author identifiers are not sent to this page.'
+      : reviews?.available
       ? `${n(reviews.review_rows_read, 0)} review rows were aggregated. The recommendation rate and monthly trend are review-level descriptions; products can appear repeatedly. Product-level category summaries give each matched product one mean rating.`
       : `Review-level analysis is unavailable: ${esc(reviews?.reason || 'local review chunks were not available')}. Catalogue results remain separate from review rows.`;
 
