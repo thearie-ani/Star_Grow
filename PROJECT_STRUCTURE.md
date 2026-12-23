@@ -48,11 +48,12 @@ Star_Grow/
 
 ## Data paths
 
-The backend prefers the organized paths under `datasets/` and falls back to the original root paths for older checkouts. It does not modify source CSVs. Review files are streamed on the backend and never sent as raw rows to the browser.
+The backend prefers the organized paths under `datasets/` and falls back to the original root paths for older checkouts. It does not modify source CSVs. Product queries return paginated skincare records; review files are streamed on the backend and never sent as raw rows to the browser. The six primary navigation areas are Home, Products, Ingredients, Compare, Insights, and About & Methodology.
 
 ## Page and shared-code ownership
 
-- Member 1 owns the shared shell, API client, UI tokens, charts, backend and integration.
-- Member 2 owns `frontend/src/pages/datasets/` and `frontend/src/pages/ingredients/`.
-- Member 3 owns `frontend/src/pages/ratings/`, `statistics/` and `findings/`.
+- The shared shell and routes live in `frontend/index.html` and `frontend/src/app/main.js`.
+- Product search and detail views live in `frontend/src/pages/products/`; comparison lives in `frontend/src/pages/compare/`.
+- Ingredient summaries and search live in `frontend/src/pages/ingredients/`; background and methods live in `frontend/src/pages/about/`.
+- Statistical result and review views remain in `frontend/src/pages/statistics/`, with catalogue distributions in `frontend/src/pages/ratings/`.
 - The shared app shell loads those page modules and connects their routes; page modules use shared API response shapes and design tokens.

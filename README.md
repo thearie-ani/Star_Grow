@@ -1,8 +1,8 @@
 # Glow & Grow
 
-**Discovering Skincare Trends with Data** — a botanical editorial statistics journal by team `hallo_mate`.
+**Discover, Understand & Compare Skincare** — a botanical editorial data application by team `hallo_mate`.
 
-The app explores ingredient text in Global Cosmetics and price, catalogue ratings, and reviews in Sephora data. It is a research and teaching tool, not shopping or medical advice.
+The app includes a searchable skincare catalogue, ingredient frequency guide, side-by-side product comparison, statistical insights, and project methodology. It explores ingredient text in Global Cosmetics and price, catalogue ratings, and reviews in Sephora data. It is a research and teaching tool, not shopping or medical advice.
 
 ## Run locally
 
@@ -15,7 +15,7 @@ python backend/run.py
 
 Open <http://127.0.0.1:8000>. If that port is already in use, stop the other server with Ctrl+C in its terminal or run `python backend/run.py --port 8001` and open <http://127.0.0.1:8001>.
 
-The API reads these local source files without modifying them. It accepts the original root paths or the organized `datasets/` paths. Review CSVs stay local and are read in chunks by the backend only when review analysis is opened; review text and author IDs are not returned by the API.
+The FastAPI backend reads these local source files without modifying them. It accepts the organized `datasets/` paths and the original root paths. Review CSVs stay local and are read in chunks by the backend only when review analysis is opened; review text and author IDs are not returned by the API. Product search and pagination read the 8,494-row catalogue through Pandas; product photos and descriptions are not present in that source and are not invented by the app.
 
 ## Data and analysis units
 
@@ -32,7 +32,8 @@ Ingredient tokens are conservatively split on commas and semicolons, counted onc
 Interactive endpoint documentation: <http://127.0.0.1:8000/docs>.
 
 - `/api/datasets`, `/api/datasets/{id}/preview`, `/api/datasets/{id}/quality`
-- `/api/ingredients`, `/api/ratings`, `/api/statistics`, `/api/reviews`, `/api/findings`
+- `/api/products`, `/api/products/{product_id}` (skincare search, filters, sorting, pagination, recorded details)
+- `/api/ingredients`, `/api/ingredients/search`, `/api/ratings`, `/api/statistics`, `/api/reviews`, `/api/findings`
 - `/api/overview`, `/api/health`
 
 The statistics endpoint scopes the project questions to Sephora skincare records and reports probability, Welch group comparisons, ANOVA diagnostics, categorical association, correlation and robust regression. Review activity is kept at review level; monthly trend uncertainty uses HAC standard errors, and a three-month moving-average forecast is scored on a chronological holdout. Submission month is not product-use season.
@@ -45,13 +46,13 @@ Run the backend unit tests from the repository root:
 python -m unittest discover -s backend/tests -v
 ```
 
-The local app serves both the static frontend and the API. The six navigation areas are Home, Dataset Explorer, Ingredient Insights, Rating & Price, Statistical Lab and Research Findings. Each analytics area is implemented in its page-specific folder under `frontend/src/pages/` and loaded by the shared app shell.
+The local app serves the static frontend and API together. The six navigation areas are Home, Products, Ingredients, Compare, Insights, and About & Methodology. The catalogue supports name, brand, category, and ingredient-text search, price/rating filters, sorting, pagination, and product detail panels. Compare selections are saved in browser local storage and show recorded fields without declaring a winner.
 
 ## Full analysis notebook
 
 [`notebooks/GLOW_GROW_FULL_ANALYSIS.ipynb`](notebooks/GLOW_GROW_FULL_ANALYSIS.ipynb) documents source inspection, preparation rules, EDA, all eight lecture methods, review time series and dashboard-ready results. Install `matplotlib` and Jupyter in addition to the backend requirements before running all cells.
 
-The notebook writes the analysis-ready product files under `datasets/processed/` without changing source CSVs. To regenerate the lecturer report from the repository root, run `python notebooks/build_lecturer_report.py`. The current report is [`Glow_Grow_Statistical_Analysis_Report.docx`](Glow_Grow_Statistical_Analysis_Report.docx).
+The notebook writes the analysis-ready product files under `datasets/processed/` without changing source CSVs. The application calls the same existing product-analysis service used by the notebook; review summaries remain chunked and separate. To regenerate the lecturer report from the repository root, run `python notebooks/build_lecturer_report.py`. The current report is [`Glow_Grow_Statistical_Analysis_Report.docx`](Glow_Grow_Statistical_Analysis_Report.docx).
 
 ## Sources
 

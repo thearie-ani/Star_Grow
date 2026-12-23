@@ -4,20 +4,22 @@ Start the app from the repository root with `python backend/run.py`, then open `
 
 ## Walkthrough
 
-1. **Home (about 1 minute):** introduce the three research questions. Explain that this is a secondary-data study and its public sources do not represent Cambodian consumers.
-2. **Dataset Explorer (2 minutes):** show the verified raw dimensions: Global Cosmetics 3,913 × 56, Sephora product catalogue 8,494 × 27. Open the field missingness panel and point out that missing values are not zeros. Product ID repeats are reported, not automatically deleted.
-3. **Ingredient Insights (2 minutes):** compare all product groups with the recorded skin-care subset. Explain token parsing: comma/semicolon split, once per eligible record, no synonym consolidation. Ingredient text can be noisy and presence does not indicate concentration.
-4. **Rating & Price (2 minutes):** distinguish product catalogue ratings from individual reviews. Show rating/price distributions, category filtering, the log-price scatterplot and the weak linear association.
-5. **Statistical Lab (3 minutes):** use the Welch two-category comparison, the six-category ANOVA with Levene and Shapiro checks, Welch fallback and Kruskal sensitivity, then chi-square expected counts and Cramér’s V. Finish with Pearson/Spearman and robust log-price regression.
-6. **Research Findings (1 minute):** answer each research question in plain language. State that statistical significance is not causation or necessarily practical importance.
-7. **Review time series (optional, first load takes longer):** open Rating & Price or the Statistical Lab to aggregate the local review chunks server-side. Point out the review/product distinction, 176-month submission history and the boundary that submission month is not season of product use.
+1. **Home (about 1 minute):** introduce the motivation and three research questions. Explain that this is secondary-data research and does not establish consumer information needs or represent Cambodian consumers.
+2. **Products (2 minutes):** search and filter actual skincare catalogue entries by name, brand, category, price, and rating. Open a product data panel and explain that missing source fields are labelled, while photos and descriptions are not invented.
+3. **Ingredients (2 minutes):** search the parsed ingredient tokens. Explain comma/semicolon token parsing, once-per-product counting, no synonym consolidation, and that ingredient presence does not indicate concentration or effectiveness.
+4. **Compare (1 minute):** select two or three products and compare recorded category, price, catalogue rating, size, and ingredient text. The comparison does not select a winner.
+5. **Insights (3 minutes):** explain the Welch two-group test, six-category Welch ANOVA and adjusted follow-ups, rating-band chi-square and Cramér’s V, plus price correlations and robust regression. Distinguish catalogue averages from individual reviews.
+6. **About & Methodology (1 minute):** show the data sources, observational units, workflow, limitations, and references.
+7. **Review activity (optional, first load takes longer):** open Insights to aggregate local review chunks server-side. Point out the review/product distinction, 176-month submission history, estimated upward submission trend, and that submission month is not product-use season or demand.
 
 ## Verified values in the local files
 
-- Global Cosmetics ingredient text: 2,419 eligible records; Aqua is the most frequent token in the all-category view (1,352 product records, 55.9% of eligible text records). The skin-care group has 319 eligible ingredient-text records.
-- Sephora catalogue: 8,216 complete price-rating pairs. Pearson r = 0.057, 95% Fisher interval [0.035, 0.078], p < 0.001; Spearman rho = 0.149, p < 0.001. The linear association is very weak.
-- Skincare vs Makeup catalogue mean rating: 4.229 vs 4.147; Welch mean difference = 0.082, 95% CI [0.054, 0.110], p < 0.001, Cohen’s d = 0.166.
-- Six-category catalogue rating ANOVA: n = 8,103, eta-squared about 0.009. Levene flags unequal variances, so the app also reports Welch ANOVA and Kruskal-Wallis sensitivity results. The large sample makes small differences statistically detectable.
-- Review chunks: 1,094,411 review rows, all with a parseable submission date. Recommendation rate is about 84.0% among rows with a recorded recommendation. Review rows repeat products and are not treated as independent product observations.
+- Global Cosmetics skin-care ingredient text: 319 eligible product records; Glycerin is the most frequent token in that subset (194 records, 60.8%). This is a recorded-token frequency, not evidence of ingredient effectiveness.
+- Sephora skincare catalogue: 2,351 complete price-rating pairs. Pearson r = -0.005, 95% Fisher interval [-0.045, 0.035], p = 0.808; Spearman rho = 0.130, p < 0.001. The linear association is effectively zero; the rank association is weak and positive.
+- Two largest rated skincare subcategories: Moisturizers mean = 4.277 (n = 538) and Treatments mean = 4.306 (n = 452); Welch mean difference = -0.029, 95% CI [-0.079, 0.022], p = 0.266. The Mann–Whitney sensitivity test also finds insufficient evidence of different distributions (p = 0.093).
+- Six-category skincare rating comparison: n = 1,863; Welch ANOVA F(5, 613.4) = 8.577, p < 0.001; eta-squared = 0.0255. Levene indicates unequal variances, so Welch ANOVA is emphasized. The effect is small; adjusted pairwise tests are needed to identify category pairs.
+- Rating band by skincare subcategory: chi-square = 57.987, df = 5, p < 0.001, Cramer's V = 0.176; minimum expected count = 36.1. Rating-band distribution is associated with category in these records, with a small association.
+- Review chunks: 1,094,411 review rows, all with parseable submission dates. Across 176 months, the HAC-adjusted linear trend is +112.5 review submissions per month (95% CI [84.9, 140.2], p < 0.001). A three-month moving-average forecast was off by about 4,333 reviews/month on a six-month holdout. These are submission counts, not product demand.
 
-The API recomputes results from the local raw CSVs. The numbers above describe this local copy and can change if the source files change.
+The Statistics page and Research Findings page use the same backend product-analysis service as the notebook. The app emphasizes the three core questions and also exposes supporting rating probability, chi-square, category comparison, and review summaries. Results are recomputed from local files and can change if source files change.
+

@@ -8,7 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from .services.analysis import analyze_products
@@ -176,6 +176,108 @@ def dataset_quality(dataset_id: str):
 @app.get("/api/ingredients")
 def ingredients():
     return overview()["ingredients"]
+
+
+@app.get("/api/ingredients/search", tags=["Ingredients"])
+def search_ingredients(scope: str = "skincare", q: str = "", limit: int = Query(100, ge=1, le=200)):
+    """Search the full parsed ingredient-token set without bloating overview responses."""
+    frame = read_csv(COSMETICS)
+    if scope.casefold() in {"all", "global", "all products"}:
+        selected = frame
+        actual_scope = "all"
+    else:
+        mask = frame.get("category_group", pd.Series(index=frame.index, dtype=str)).fillna("").str.casefold().eq("skin care")
+        selected = frame.loc[mask]
+        actual_scope = "skincare"
+    counts, denominator = ingredient_counts(selected)
+    query = q.strip().casefold()
+    matched = [(name, count) for name, count in counts.most_common() if query in name]
+    items = [{"name": name.title(), "count": int(count), "pct": float(100 * count / denominator) if denominator else 0.0} for name, count in matched[:limit]]
+    return {"scope": actual_scope, "eligible_records": denominator, "total_matching_tokens": len(matched), "items": items}
+
+
+@app.get("/api/products", tags=["Products"])
+def product_catalogue(
+    search: str = "",
+    category: str = "",
+    min_price: float | None = None,
+    max_price: float | None = None,
+    min_rating: float | None = None,
+    sort: str = "popular",
+    page: int = Query(1, ge=1),
+    page_size: int = Query(12, ge=1, le=48),
+):
+    """Search and page through actual Sephora skincare catalogue records."""
+    frame = read_csv(PRODUCTS)
+    if frame.empty:
+        return {"items": [], "total": 0, "page": page, "page_size": page_size, "categories": []}
+
+    data = frame.copy()
+    primary = data.get("primary_category", pd.Series(index=data.index, dtype=str)).fillna("").astype(str).str.casefold()
+    data = data.loc[primary.eq("skincare")].copy()
+    data["price_usd"] = num(data.get("price_usd", pd.Series(index=data.index, dtype=float)))
+    data["rating"] = num(data.get("rating", pd.Series(index=data.index, dtype=float)))
+    data["reviews"] = num(data.get("reviews", pd.Series(index=data.index, dtype=float)))
+    data["secondary_category"] = data.get("secondary_category", pd.Series(index=data.index, dtype=str)).fillna("Unspecified").astype(str)
+    categories = sorted(data["secondary_category"].dropna().unique().tolist())
+
+    if category:
+        data = data.loc[data["secondary_category"].str.casefold().eq(category.casefold())]
+    if min_price is not None:
+        data = data.loc[data["price_usd"].ge(min_price)]
+    if max_price is not None:
+        data = data.loc[data["price_usd"].le(max_price)]
+    if min_rating is not None:
+        data = data.loc[data["rating"].ge(min_rating)]
+    query = search.strip().casefold()
+    if query:
+        search_columns = [c for c in ["product_name", "brand_name", "secondary_category", "tertiary_category", "ingredients"] if c in data]
+        searchable = data[search_columns].fillna("").astype(str).agg(" ".join, axis=1).str.casefold()
+        data = data.loc[searchable.str.contains(query, regex=False)]
+
+    sort_columns = {
+        "name": ("product_name", True),
+        "price_low": ("price_usd", True),
+        "price_high": ("price_usd", False),
+        "rating": ("rating", False),
+        "popular": ("loves_count", False),
+    }
+    sort_column, ascending = sort_columns.get(sort, sort_columns["popular"])
+    if sort_column in data:
+        data = data.sort_values(sort_column, ascending=ascending, na_position="last", kind="stable")
+    total = len(data)
+    start = (page - 1) * page_size
+    wanted = ["product_id", "product_name", "brand_name", "primary_category", "secondary_category", "tertiary_category", "price_usd", "rating", "reviews", "loves_count", "ingredients", "size", "highlights"]
+    wanted = [column for column in wanted if column in data]
+    records = data.iloc[start:start + page_size][wanted].astype(object).where(pd.notna(data.iloc[start:start + page_size][wanted]), None).to_dict("records")
+    return {"items": records, "total": total, "page": page, "page_size": page_size, "categories": categories}
+
+
+@app.get("/api/products/{product_id}", tags=["Products"])
+def product_detail(product_id: str):
+    """Return the recorded fields for one catalogue product/variation."""
+    frame = read_csv(PRODUCTS)
+    if frame.empty or "product_id" not in frame:
+        raise HTTPException(status_code=404, detail="Product catalogue is unavailable.")
+    found = frame.loc[frame["product_id"].astype(str).eq(product_id)]
+    if found.empty:
+        raise HTTPException(status_code=404, detail="Product not found in the local catalogue.")
+    row = found.iloc[0]
+    if str(row.get("primary_category", "")).casefold() != "skincare":
+        raise HTTPException(status_code=404, detail="This product is outside the skincare catalogue view.")
+    fields = ["product_id", "product_name", "brand_name", "primary_category", "secondary_category", "tertiary_category", "price_usd", "rating", "reviews", "loves_count", "ingredients", "size", "variation_desc", "highlights"]
+    result = {}
+    for key in fields:
+        if key not in row.index:
+            continue
+        value = row.get(key)
+        if pd.isna(value):
+            result[key] = None
+        elif hasattr(value, "item"):
+            result[key] = value.item()
+        else:
+            result[key] = value
+    return result
 
 
 @app.get("/api/ratings")

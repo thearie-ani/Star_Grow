@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f8f4ec" />
-  <meta name="description" content="Explore common skincare ingredients and compare product ratings and prices." />
-  <title>Glow & Grow — Skincare Data Explorer</title>
+  <meta name="theme-color" content="#F5F3EA" />
+  <meta name="description" content="Explore skincare products, ingredient lists, and statistical insights from public catalogue data." />
+  <title>Glow &amp; Grow — Discover, Understand &amp; Compare Skincare</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -13,35 +13,34 @@
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#home" aria-label="Glow and Grow start here"><span class="brand-mark">g<span>✳</span></span><span class="brand-copy"><strong>glow & grow</strong><small>SKINCARE DATA EXPLORER</small></span></a>
-      <div class="side-label">PROJECT MENU</div>
-      <nav id="nav" aria-label="Main navigation">
-        <a href="#home" data-page="home"><span class="nav-icon">⌂</span>Start here</a>
-        <a href="#datasets" data-page="datasets"><span class="nav-icon">▤</span>Data files</a>
-        <a href="#ingredients" data-page="ingredients"><span class="nav-icon">❋</span>Ingredients</a>
-        <a href="#ratings" data-page="ratings"><span class="nav-icon">◌</span>Ratings &amp; prices</a>
-        <a href="#statistics" data-page="statistics"><span class="nav-icon">ƒ</span>Project results</a>
-        <a href="#findings" data-page="findings"><span class="nav-icon">☷</span>Research answers</a>
+    <header class="site-header">
+      <a class="brand" href="#home" aria-label="Glow and Grow home"><span class="brand-mark" aria-hidden="true">g<span>✳</span></span><span class="brand-copy"><strong>glow &amp; grow</strong><small>SKINCARE, SEEN THROUGH DATA</small></span></a>
+      <button id="menuToggle" class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <nav id="nav" class="site-nav" aria-label="Main navigation">
+        <a href="#home" data-page="home">Home</a>
+        <a href="#products" data-page="products">Products</a>
+        <a href="#ingredients" data-page="ingredients">Ingredients</a>
+        <a href="#compare" data-page="compare">Compare <span id="compareCount" class="nav-count">0</span></a>
+        <a href="#insights" data-page="insights">Insights</a>
+        <a href="#about" data-page="about">About &amp; Methodology</a>
       </nav>
-      <div class="sidebar-foot"><span class="live-dot"></span><span>YOUR PROJECT<br><small>Products · ingredients · ratings</small></span></div>
-    </aside>
-    <main class="main-content">
-      <header class="topbar"><button id="menuToggle" class="menu-toggle" aria-label="Open navigation">☰</button><div class="crumb"><span>GLOW & GROW</span><i>/</i><b id="crumbPage">Start here</b></div><div class="top-meta"><span class="edition">PROJECT OVERVIEW</span><span class="avatar">G</span></div></header>
-      <div id="page" class="page-content"><div class="loading"><span class="spinner"></span>Loading skincare product data…</div></div>
-      <footer class="page-footer"><span>GLOW & GROW <i>·</i> DISCOVERING SKINCARE TRENDS WITH DATA</span><span>WHAT THESE FILES SHOW · NO CAUSE CLAIMS</span></footer>
-    </main>
+    </header>
+    <main id="page" class="page-content"><div class="loading"><span class="spinner"></span>Loading skincare data…</div></main>
+    <footer class="page-footer"><span>GLOW &amp; GROW · DISCOVER, UNDERSTAND &amp; COMPARE</span><span>PUBLIC CATALOGUE DATA · NO CAUSE CLAIMS</span></footer>
   </div>
-  <div id="toast" class="toast" role="status"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="/src/services/api.js"></script>
   <script src="/src/components/ui.js"></script>
   <script src="/src/charts/svg.js"></script>
   <script src="/src/pages/home.js"></script>
   <script src="/src/pages/datasets/datasets.js"></script>
   <script src="/src/pages/ingredients/ingredients.js"></script>
+  <script src="/src/pages/products/products.js"></script>
+  <script src="/src/pages/compare/compare.js"></script>
   <script src="/src/pages/ratings/ratings.js"></script>
   <script src="/src/pages/statistics/statistics.js"></script>
   <script src="/src/pages/findings/findings.js"></script>
+  <script src="/src/pages/about/about.js"></script>
   <script src="/src/app/main.js"></script>
 </body>
 </html>

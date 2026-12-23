@@ -8,7 +8,7 @@ Build a polished, working statistics-course dashboard for **Glow & Grow: Discove
 2. Do customer ratings differ between product categories?
 3. Is product price related to customer ratings?
 
-The six user-facing areas are Home, Dataset Explorer, Ingredient Insights, Rating & Price, Statistical Lab and Research Findings. Keep the app focused on the statistics course. Future skincare advice, accounts, recommendations, e-commerce and AI features are out of scope.
+The six primary user-facing areas are Home, Products, Ingredients, Compare, Insights, and About & Methodology. Product browsing and comparison expose recorded catalogue fields for exploration; they do not provide skincare recommendations or medical advice. Accounts, checkout, and AI advice remain out of scope.
 
 ## Build sequence
 
